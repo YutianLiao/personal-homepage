@@ -121,7 +121,11 @@
   --demo-panel-gap: var(--site-panel-gap);
   --demo-panel-padding: var(--site-panel-padding);
   --demo-panel-radius: var(--site-panel-radius);
+  /* 有 On this page 的页面：正文列与 aside 列间距（略大于原 1.25rem，统一全站） */
+  --site-aside-gap: 1.5rem;
   --demo-top-offset: 1.25rem;
+  /* 非主页正文顶部与导航的统一间距（无 aside 的页面仍用；有 aside 时顶对齐靠文档流） */
+  --site-doc-top: 1.25rem;
   --demo-chip-gap: var(--space-2);
   --demo-chip-radius: 3px;
   --demo-chip-padding: 0.28rem 0.48rem;

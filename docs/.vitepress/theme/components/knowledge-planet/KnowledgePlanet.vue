@@ -190,10 +190,23 @@ onBeforeUnmount(() => {
 .km-page__center,
 .km-page__right {
   position: relative;
-  z-index: 1;
   min-height: 0;
   height: 100%;
   overflow: hidden;
+}
+
+/* 左右栏必须高于中心舞台：center-stage 向两侧溢出（inset 负值）会盖住
+ * 左栏顶区（看起来「左栏更矮」）并挡住左栏折叠按钮；右栏在 DOM 更后所以原先仍可点。 */
+.km-page__left,
+.km-page__right {
+  z-index: 2;
+}
+
+.km-page__center {
+  z-index: 1;
+  display: flex;
+  min-width: 0;
+  overflow: visible;
 }
 
 .km-page__left {
@@ -205,11 +218,18 @@ onBeforeUnmount(() => {
   background: linear-gradient(90deg, rgba(24, 14, 28, 0.55) 0%, transparent 100%);
 }
 
-.km-page__center {
+.km-panel-content {
   display: flex;
-  min-width: 0;
-  position: relative;
-  overflow: visible;
+  flex-direction: column;
+  flex: 1 1 auto;
+  gap: var(--space-2);
+  min-height: 0;
+  height: 100%;
+}
+
+.km-page__left .km-panel-content > :last-child {
+  flex: 1 1 auto;
+  min-height: 0;
 }
 
 .km-page__center-stage {
@@ -217,6 +237,13 @@ onBeforeUnmount(() => {
   inset: 0 -5% 0 -3%;
   z-index: 1;
   min-height: 0;
+  /* 溢出到侧栏的区域不抢点击，侧栏折叠按钮可点 */
+  pointer-events: none;
+}
+
+.km-page__center-stage :deep(.knowledge-sphere),
+.km-page__center-stage :deep(.km-detail) {
+  pointer-events: auto;
 }
 
 .km-page__center-stage :deep(.knowledge-sphere) {
@@ -231,6 +258,7 @@ onBeforeUnmount(() => {
 
 .km-page__right {
   display: flex;
+  flex-direction: column;
   padding: var(--space-3) var(--space-4) var(--space-3) var(--space-3);
   border-left: 1px solid rgba(160, 130, 255, 0.14);
   background: linear-gradient(270deg, rgba(10, 14, 36, 0.55) 0%, transparent 100%);
@@ -254,7 +282,7 @@ onBeforeUnmount(() => {
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  z-index: 3;
+  z-index: 5;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -265,6 +293,7 @@ onBeforeUnmount(() => {
   background: var(--km-surface-2);
   color: var(--site-text-secondary);
   cursor: pointer;
+  pointer-events: auto;
   transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 

@@ -952,13 +952,21 @@ body {
 }
 
 .VPDoc .content {
-  padding-top: 1.5rem;
+  padding-top: var(--site-doc-top, 1.25rem) !important;
 }
 
-/* Single-column docs (no right TOC) */
+/* Single-column docs (no right TOC): 左缘与主页 hero 标题对齐，不再居中造成左空。 */
 .VPDoc:not(.has-aside):not(.has-sidebar) .content-container {
   max-width: var(--site-content-max);
-  margin-inline: auto;
+  margin-inline: 0 !important;
+}
+
+.Layout:not(.demo-page):not(.knowledge-planet-page)
+  .VPDoc:not(.has-aside)
+  > .container
+  > .content {
+  padding-left: var(--site-gutter) !important;
+  padding-right: var(--site-gutter) !important;
 }
 
 .VPDoc.section-gallery-page.gallery-aside-page:not(.has-sidebar) .content-container,
@@ -984,7 +992,7 @@ body {
   > .container {
   display: grid !important;
   grid-template-columns: minmax(0, 1fr) var(--site-aside-rail, 12.25rem);
-  column-gap: 1.25rem;
+  column-gap: var(--site-aside-gap, 1.5rem);
   align-items: start;
   max-width: var(--site-page-max) !important;
   width: 100%;
@@ -994,20 +1002,24 @@ body {
   .VPDoc.has-aside
   > .container
   > .content {
-  /* 左栏铺满：标题靠左（仅 gutter），去掉 VitePress 默认 32px 水平 padding，
-   * 避免「标题内缩、aside 贴右」的左右失衡。 */
+  /* 左缘与主页 hero 标题对齐：container 左缘 + site-gutter（同 VPHero .container 内边距）。
+   * 只垫 content，不动 aside / On this page 分割线。
+   * padding-top:0 — 正文顶与 On this page 分割线顶端对齐（原 padding 会把标题顶下去）。 */
   grid-column: 1;
   width: 100%;
   min-width: 0;
   max-width: none;
-  padding-left: 0 !important;
+  padding-top: 0 !important;
+  padding-left: var(--site-gutter) !important;
   padding-right: 0 !important;
 }
 
 .Layout:not(.demo-page):not(.knowledge-planet-page):not(.section-gallery-page):not(.gallery-aside-page)
   .VPDoc.has-aside
   .content-container {
-  max-width: var(--site-content-max) !important;
+  /* 铺满左栏，右缘贴近 On this page 分割线（与 gallery 页统一）；
+   * 不再用 68ch 限宽，否则正文右缘与分割线之间会空出一大块。 */
+  max-width: none !important;
   width: 100%;
   margin-inline: 0 !important;
   min-width: 0;
@@ -1025,7 +1037,7 @@ body {
   margin-left: 0 !important;
   grid-column: 2;
   position: sticky;
-  top: calc(var(--vp-nav-height, 64px) + 1.5rem);
+  top: calc(var(--vp-nav-height, 64px) + var(--site-doc-top, 1.25rem));
   align-self: start;
   z-index: 2;
 }
@@ -1033,8 +1045,15 @@ body {
 .Layout:not(.demo-page):not(.knowledge-planet-page):not(.section-gallery-page):not(.gallery-aside-page)
   .VPDoc.has-aside
   .aside-container {
-  width: 100%;
-  max-width: none;
+  /* VitePress 默认 position:fixed 会在窄窗/横滑时把 On this page 钉在视口外；
+   * 改为跟随侧栏文档流，窄窗可随页面横向滚动看到。 */
+  position: relative !important;
+  top: auto !important;
+  width: 100% !important;
+  height: auto !important;
+  max-height: none !important;
+  padding-top: 0 !important;
+  overflow: visible !important;
 }
 
 /* Gallery overview：右侧 On This Page 列出子页面（非正文标题）。
@@ -1043,7 +1062,7 @@ body {
 .gallery-aside-page .VPDoc > .container {
   display: grid !important;
   grid-template-columns: minmax(0, 1fr) var(--site-aside-rail, 12.25rem);
-  column-gap: 1.25rem;
+  column-gap: var(--site-aside-gap, 1.5rem);
   align-items: start;
   max-width: var(--site-page-max) !important;
   width: 100%;
@@ -1054,7 +1073,10 @@ body {
   width: 100%;
   min-width: 0;
   max-width: none;
-  padding-left: 0 !important;
+  /* 与主页 hero 标题左缘对齐；aside 分割线位置不变。
+   * padding-top:0 — 与 On this page 分割线顶端对齐。 */
+  padding-top: 0 !important;
+  padding-left: var(--site-gutter) !important;
   padding-right: 0 !important;
 }
 
@@ -1075,19 +1097,34 @@ body {
   margin-left: 0 !important;
   grid-column: 2;
   position: sticky;
-  top: calc(var(--vp-nav-height, 64px) + 1.5rem);
+  top: calc(var(--vp-nav-height, 64px) + var(--site-doc-top, 1.25rem));
   align-self: start;
   z-index: 2;
   overflow: hidden;
 }
 
 .gallery-aside-page .VPDoc .aside-container {
+  position: relative !important;
+  top: auto !important;
   width: 100% !important;
   max-width: 100% !important;
+  height: auto !important;
+  max-height: none !important;
+  padding-top: 0 !important;
+  overflow: visible !important;
 }
 
 .VPDoc.has-aside .aside {
   display: block !important;
+}
+
+/* VitePress 默认 <1280px 隐藏 .aside；我们强制常显，窄窗靠 min-width 地板 + 横向滚动看到。 */
+.VPDoc .aside {
+  display: block !important;
+}
+
+.VPDoc .aside-curtain {
+  display: none !important;
 }
 
 .VPDocAsideOutline .content {
@@ -1343,7 +1380,23 @@ body {
 /* ── Section overview galleries ── */
 .VPDoc.section-gallery-page .content,
 .section-gallery-page .VPDoc .content {
-  padding-top: clamp(2rem, 5vw, 4rem);
+  padding-top: var(--site-doc-top, 1.25rem) !important;
+}
+
+/* 有 On this page 的 gallery overview：顶对齐分割线，去掉额外顶距 */
+.gallery-aside-page.section-gallery-page .VPDoc .content,
+.section-gallery-page.gallery-aside-page .VPDoc .content,
+.gallery-aside-page .VPDoc > .container > .content {
+  padding-top: 0 !important;
+}
+
+/* 有 aside 的正文：首块顶边与 On this page 分割线顶端对齐 */
+.Layout .VPDoc.has-aside .content-container > :first-child,
+.gallery-aside-page .VPDoc .content-container > :first-child,
+.Layout .VPDoc.has-aside .vp-doc > :first-child,
+.gallery-aside-page .VPDoc .vp-doc > :first-child,
+.section-gallery__header {
+  margin-top: 0 !important;
 }
 
 .VPDoc.section-gallery-page .vp-doc._page,
@@ -2254,7 +2307,7 @@ body {
 
 .Layout.demo-page .aside,
 .VPDoc.demo-page .aside {
-  display: none;
+  display: none !important;
 }
 
 .Layout.demo-page .vp-doc._page,
@@ -5280,12 +5333,15 @@ body {
   pointer-events: none;
 }
 
-/* ── Knowledge Planet page (full viewport below nav) ── */
-.VPContent:has(.knowledge-planet-page) {
+/* ── Knowledge Planet page (full viewport below nav) ──
+ * pageClass 在 .Layout 上，选择器用 .knowledge-planet-page .VPDoc。 */
+.VPContent:has(.knowledge-planet-page),
+.Layout.knowledge-planet-page .VPContent {
   padding: 0 !important;
 }
 
-.VPContent.has-sidebar .VPDoc.knowledge-planet-page .container,
+.VPContent.has-sidebar .knowledge-planet-page .VPDoc .container,
+.knowledge-planet-page .VPDoc .container,
 .VPDoc.knowledge-planet-page .container {
   max-width: none;
   width: 100%;
@@ -5293,15 +5349,23 @@ body {
   margin: 0;
 }
 
+.knowledge-planet-page .VPDoc .content,
+.knowledge-planet-page .VPDoc .content-container,
+.knowledge-planet-page .VPDoc .main,
 .VPDoc.knowledge-planet-page .content,
 .VPDoc.knowledge-planet-page .content-container,
 .VPDoc.knowledge-planet-page .main {
   max-width: none;
   width: 100%;
-  padding: 0;
+  padding: 0 !important;
   margin: 0;
 }
 
+.knowledge-planet-page .VPDoc .aside,
+.knowledge-planet-page .VPDoc .vp-doc-footer,
+.knowledge-planet-page .VPDoc .prev-next,
+.knowledge-planet-page .VPDoc .edit-link,
+.knowledge-planet-page .VPDoc .last-updated,
 .VPDoc.knowledge-planet-page .aside,
 .VPDoc.knowledge-planet-page .vp-doc-footer,
 .VPDoc.knowledge-planet-page .prev-next,
@@ -5310,24 +5374,29 @@ body {
   display: none !important;
 }
 
+.knowledge-planet-page .VPDoc .vp-doc._page,
 .VPDoc.knowledge-planet-page .vp-doc._page {
   padding: 0;
   margin: 0;
   max-width: none;
 }
 
+.knowledge-planet-page .VPDoc .main,
 .VPDoc.knowledge-planet-page .main {
   padding: 0;
 }
 
-body:has(.knowledge-planet-page) .VPFooter {
+body:has(.knowledge-planet-page) .VPFooter,
+.Layout.knowledge-planet-page ~ .VPFooter {
   display: none;
 }
 
-body:has(.knowledge-planet-page) .VPContent {
+body:has(.knowledge-planet-page) .VPContent,
+.Layout.knowledge-planet-page .VPContent {
   background: #03060e;
 }
 
+.knowledge-planet-page .VPDoc .vp-doc._page > :first-child,
 .VPDoc.knowledge-planet-page .vp-doc._page > :first-child {
   margin-top: 0;
 }
