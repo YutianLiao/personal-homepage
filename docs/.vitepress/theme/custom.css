@@ -482,12 +482,10 @@ body {
 
 .VPNavBar .container {
   display: grid;
-  /* 4 columns: title(auto) | menu(auto) | spacer(1fr) | social-links(aside-rail).
-   * content-body 用 display:contents，让 menu/search/social-links 直接进入 grid，
-   * 三者分属不同单元格：菜单文字永远不会和右侧 search/GitHub 图标重叠；
-   * social-links 独占右栏，其 ::before 分割线落在 col4 左缘 = container 右缘 − aside-rail，
-   * 与正文 On this page 的 border-left 共线。 */
-  grid-template-columns: auto auto minmax(0, 1fr) var(--site-aside-rail);
+  /* 2 columns: title(auto) | content-body(1fr).
+   * content-body 是一个 flex 行，menu+search+social-links 作为「一个整体」右对齐排列，
+   * 缩放时三者一起收缩（gap 先收，再收项），不再出现「菜单先压、图标后动」的两段式跳变。 */
+  grid-template-columns: auto minmax(0, 1fr);
   column-gap: 1.25rem;
   align-items: center;
   width: 100% !important;
@@ -499,8 +497,15 @@ body {
   display: contents;
 }
 
+/* menu+search+social-links 一个整体：flex 行，右对齐。 */
 .VPNavBar .content-body {
-  display: contents;
+  grid-column: 2;
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  min-width: 0;
 }
 
 .VPNavBar .title {
@@ -514,24 +519,18 @@ body {
 }
 
 .VPNavBar .menu {
-  grid-column: 2;
-  grid-row: 1;
-  justify-self: end;
-  align-self: center;
+  order: 1;
+  flex: 0 1 auto;
+  min-width: 0;
   display: flex;
   align-items: center;
-  min-width: 0;
 }
 
 .VPNavBarSearch {
-  grid-column: 3;
-  grid-row: 1;
-  justify-self: end;
-  align-self: center;
+  order: 2;
+  flex: 0 0 auto;
   display: flex !important;
   align-items: center;
-  flex: 0 0 auto;
-  flex-grow: 0 !important;
   padding-left: 0.35rem;
   margin-right: 0.15rem;
 }
@@ -581,22 +580,18 @@ body {
 }
 
 .VPNavBar .social-links {
-  grid-column: 4;
-  grid-row: 1;
-  justify-self: end;
-  align-self: center;
+  order: 3;
+  flex: 0 0 auto;
   display: flex;
   align-items: center;
-  width: var(--site-aside-rail);
+  width: auto;
   margin-left: 0;
-  /* 覆盖 VitePress 默认 .social-links[data-v]{margin-right:-8px}，
-   * 否则 social-links 被向右推 8px、溢出容器，分割线与 On this page 错位。 */
+  /* 覆盖 VitePress 默认 .social-links[data-v]{margin-right:-8px} */
   margin-right: 0;
   justify-content: flex-start;
 }
 
-/* GitHub 左侧分割线落在 social-links(col4) 左缘 = container 右缘 − aside-rail，
- * 与正文 On this page 的 border-left 共线（sticky 导航与正文共用 .Layout 宽度）。 */
+/* GitHub 左侧分割线：作为整体内 search→github 的视觉分隔，跟随后者。 */
 .VPNavBar .menu + .social-links::before {
   margin-left: 0;
   margin-right: 1rem;
@@ -605,17 +600,16 @@ body {
   background-color: var(--site-border);
 }
 
-/* 张载：跟在 Yutian Liao 标题后面（流式，不再钉在右侧 rail） */
+/* 张载：跟在 Yutian Liao 标题后面（流式）。去掉所有竖线分割，仅以间距区分，
+ * 让标题→学者像→引文之间靠留白过渡，更轻盈耐看。 */
 .nav-mission-verse {
   display: inline-flex;
   align-items: center;
   flex: 0 0 auto;
   height: calc(var(--vp-nav-height) - 0.7rem);
-  margin-left: 0.6rem;
-  padding-left: 0.55rem;
-  border-left: 1px solid var(--site-border-strong);
+  margin-left: 0.7rem;
   color: var(--site-text-muted);
-  opacity: 0.86;
+  opacity: 0.82;
   transition: opacity 180ms ease;
   vertical-align: middle;
 }
@@ -625,12 +619,12 @@ body {
 }
 
 .nav-mission-verse__scholar {
-  width: 1.7rem;
-  height: 2.3rem;
+  width: 1.5rem;
+  height: 2.1rem;
   flex: 0 0 auto;
   object-fit: contain;
   object-position: center bottom;
-  filter: contrast(0.92) saturate(0.82);
+  filter: contrast(0.9) saturate(0.8);
   mix-blend-mode: multiply;
 }
 
@@ -638,14 +632,12 @@ body {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 0.1rem;
-  margin-left: 0.2rem;
-  padding-left: 0.45rem;
-  border-left: 1px solid color-mix(in srgb, var(--site-accent) 34%, transparent);
+  gap: 0.12rem;
+  margin-left: 0.45rem;
   font-family: "Noto Serif SC", "Songti SC", serif;
   font-size: 0.5rem;
   font-weight: 500;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
   line-height: 1.35;
   white-space: nowrap;
 }
@@ -990,14 +982,20 @@ body {
 .VPDoc.has-aside:not(.demo-page):not(.knowledge-planet-page):not(.section-gallery-page)
   > .container
   > .content {
+  /* 跨满宽：让 content-container 能在整条 page-max 内居中，从而文章左右留白对称。
+   * aside 浮在右栏（grid-column 2），不挤占文章宽度。 */
+  grid-column: 1 / -1;
+  width: 100%;
   min-width: 0;
+  max-width: none;
 }
 
 .VPDoc.has-aside:not(.demo-page):not(.knowledge-planet-page):not(.section-gallery-page)
   .content-container {
-  max-width: none !important;
+  /* 文章居中于 page-max，左留白 = 右留白（aside 占右侧留白位），整体对称。 */
+  max-width: var(--site-content-max) !important;
   width: 100%;
-  margin-inline: 0 !important;
+  margin-inline: auto !important;
   min-width: 0;
 }
 
@@ -1007,8 +1005,13 @@ body {
   max-width: none !important;
   padding-left: 0 !important;
   margin-left: 0 !important;
-  order: 2;
-  flex-grow: 0;
+  /* 浮在右栏并 sticky 跟随滚动；文章跨满宽居中，aside 占右侧留白位，
+   * 左留白（空）与右留白（aside）等宽，整体对称。 */
+  grid-column: 2;
+  position: sticky;
+  top: calc(var(--vp-nav-height, 64px) + 1.5rem);
+  align-self: start;
+  z-index: 2;
 }
 
 .VPDoc.has-aside:not(.demo-page):not(.knowledge-planet-page):not(.section-gallery-page)
