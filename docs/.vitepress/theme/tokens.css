@@ -89,7 +89,7 @@
   --site-page-max: 72rem;
   /* Below this width: horizontal scroll, no mobile reflow (desktop floor). */
   --site-min-width: 1024px;
-  --site-gutter: clamp(1.25rem, 4.5vw, 2.75rem);
+  --site-gutter: clamp(1.75rem, 5.5vw, 3.75rem);
   --site-aside-rail: 12.25rem;
   /* Invisible left-rail placeholder (matches former VPSidebar width) for On this page pages */
   --site-sidebar-placeholder: 300px;
@@ -122,7 +122,7 @@
   --demo-panel-padding: var(--site-panel-padding);
   --demo-panel-radius: var(--site-panel-radius);
   /* 有 On this page 的页面：正文右缘 ↔ On this page 左边分割线 的间距（全局唯一旋钮） */
-  --site-aside-gap: 6.50rem;
+  --site-aside-gap: 8.00rem;
   --demo-top-offset: 1.25rem;
   /* 非主页正文顶部与导航的统一间距（无 aside 的页面仍用；有 aside 时顶对齐靠文档流） */
   --site-doc-top: 1.25rem;
