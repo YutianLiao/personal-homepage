@@ -590,17 +590,20 @@ body {
   /* 覆盖 VitePress 默认 .social-links[data-v]{margin-right:-8px}，
    * 否则 social-links 被向右推 8px、溢出容器，分割线与 On this page 错位。 */
   margin-right: 0;
-  justify-content: flex-end;
+  /* flex-start：分割线+GitHub 贴在右栏左缘（= On this page 左缘），不再被 flex-end 挤到右边缘。 */
+  justify-content: flex-start;
+  gap: 0;
 }
 
 /* GitHub 左侧分割线落在 social-links(col4) 左缘 = container 右缘 − aside-rail，
  * 与正文 On this page 的 border-left 共线（sticky 导航与正文共用 .Layout 宽度）。 */
 .VPNavBar .menu + .social-links::before {
   margin-left: 0;
-  margin-right: 1rem;
+  margin-right: 0.75rem;
   width: 2px;
   height: 1.5rem;
   background-color: var(--site-border);
+  flex: 0 0 auto;
 }
 
 /* 张载：跟在 Yutian Liao 标题后面（流式）。去掉所有竖线分割，仅以间距区分，
@@ -939,8 +942,8 @@ body {
 
 /* ── Doc pages + right outline ── */
 .VPDoc {
-  padding-left: var(--site-gutter);
-  padding-right: var(--site-gutter);
+  padding-left: var(--site-gutter) !important;
+  padding-right: var(--site-gutter) !important;
   box-sizing: border-box;
 }
 
@@ -958,13 +961,15 @@ body {
   margin-inline: auto;
 }
 
-.VPDoc.section-gallery-page.gallery-aside-page:not(.has-sidebar) .content-container {
+.VPDoc.section-gallery-page.gallery-aside-page:not(.has-sidebar) .content-container,
+.Layout.section-gallery-page.gallery-aside-page .VPDoc:not(.has-sidebar) .content-container {
   max-width: none;
   width: 100%;
   margin-inline: 0;
 }
 
-.VPDoc.section-gallery-page:not(.gallery-aside-page):not(.has-aside):not(.has-sidebar) .content-container {
+.VPDoc.section-gallery-page:not(.gallery-aside-page):not(.has-aside):not(.has-sidebar) .content-container,
+.Layout.section-gallery-page:not(.gallery-aside-page) .VPDoc:not(.has-aside):not(.has-sidebar) .content-container {
   max-width: var(--site-page-max);
   width: 100%;
   margin-inline: 0;
@@ -972,44 +977,52 @@ body {
 
 /* Right-side TOC — grid on .container (aside is a sibling of .content).
    Do NOT target bare .content: that also hits .VPDocAsideOutline .content and
-   pushes outline links into a clipped second column. */
-.VPDoc.has-aside:not(.demo-page):not(.knowledge-planet-page):not(.section-gallery-page)
+   pushes outline links into a clipped second column.
+   pageClass 挂在 .Layout 上（非 .VPDoc），故用 Layout:not(...) 排除 gallery/demo。 */
+.Layout:not(.demo-page):not(.knowledge-planet-page):not(.section-gallery-page):not(.gallery-aside-page)
+  .VPDoc.has-aside
   > .container {
-  display: grid;
+  display: grid !important;
   grid-template-columns: minmax(0, 1fr) var(--site-aside-rail, 12.25rem);
   column-gap: 1.25rem;
   align-items: start;
-  max-width: var(--site-page-max);
+  max-width: var(--site-page-max) !important;
+  width: 100%;
 }
 
-.VPDoc.has-aside:not(.demo-page):not(.knowledge-planet-page):not(.section-gallery-page)
+.Layout:not(.demo-page):not(.knowledge-planet-page):not(.section-gallery-page):not(.gallery-aside-page)
+  .VPDoc.has-aside
   > .container
   > .content {
-  /* 跨满宽：让 content-container 能在整条 page-max 内居中，从而文章左右留白对称。
-   * aside 浮在右栏（grid-column 2），不挤占文章宽度。 */
-  grid-column: 1 / -1;
+  /* 左栏铺满：标题靠左（仅 gutter），去掉 VitePress 默认 32px 水平 padding，
+   * 避免「标题内缩、aside 贴右」的左右失衡。 */
+  grid-column: 1;
   width: 100%;
   min-width: 0;
   max-width: none;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
 }
 
-.VPDoc.has-aside:not(.demo-page):not(.knowledge-planet-page):not(.section-gallery-page)
+.Layout:not(.demo-page):not(.knowledge-planet-page):not(.section-gallery-page):not(.gallery-aside-page)
+  .VPDoc.has-aside
   .content-container {
-  /* 文章居中于 page-max，左留白 = 右留白（aside 占右侧留白位），整体对称。 */
   max-width: var(--site-content-max) !important;
   width: 100%;
-  margin-inline: auto !important;
+  margin-inline: 0 !important;
   min-width: 0;
 }
 
-.VPDoc.has-aside:not(.demo-page):not(.knowledge-planet-page):not(.section-gallery-page) .aside {
+.Layout:not(.demo-page):not(.knowledge-planet-page):not(.section-gallery-page):not(.gallery-aside-page)
+  .VPDoc.has-aside
+  .aside {
   display: block !important;
+  flex: 0 0 var(--site-aside-rail, 12.25rem) !important;
   width: var(--site-aside-rail, 12.25rem) !important;
+  min-width: var(--site-aside-rail, 12.25rem) !important;
   max-width: none !important;
   padding-left: 0 !important;
   margin-left: 0 !important;
-  /* 浮在右栏并 sticky 跟随滚动；文章跨满宽居中，aside 占右侧留白位，
-   * 左留白（空）与右留白（aside）等宽，整体对称。 */
   grid-column: 2;
   position: sticky;
   top: calc(var(--vp-nav-height, 64px) + 1.5rem);
@@ -1017,42 +1030,46 @@ body {
   z-index: 2;
 }
 
-.VPDoc.has-aside:not(.demo-page):not(.knowledge-planet-page):not(.section-gallery-page)
+.Layout:not(.demo-page):not(.knowledge-planet-page):not(.section-gallery-page):not(.gallery-aside-page)
+  .VPDoc.has-aside
   .aside-container {
   width: 100%;
   max-width: none;
 }
 
-/* Gallery 子模块：右侧 On This Page 列出子页面（非正文标题） */
-.VPDoc.gallery-aside-page > .container {
-  display: grid;
+/* Gallery overview：右侧 On This Page 列出子页面（非正文标题）。
+ * pageClass 在 .Layout 上，用 .gallery-aside-page .VPDoc 命中。
+ * VitePress 默认 .container 是 flex，必须 !important 才能启用 grid。 */
+.gallery-aside-page .VPDoc > .container {
+  display: grid !important;
   grid-template-columns: minmax(0, 1fr) var(--site-aside-rail, 12.25rem);
   column-gap: 1.25rem;
   align-items: start;
-  max-width: var(--site-page-max);
+  max-width: var(--site-page-max) !important;
+  width: 100%;
 }
 
-/* content 跨满宽，让 content-container 能在整条 page-max 内居中（左右留白对称）。
- * aside 浮在右栏，不挤占卡片宽度。 */
-.VPDoc.gallery-aside-page > .container > .content {
-  grid-column: 1 / -1;
+.gallery-aside-page .VPDoc > .container > .content {
+  grid-column: 1;
   width: 100%;
   min-width: 0;
   max-width: none;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
 }
 
-/* 卡片居中于 page-max：gallery 卡片比正文宽，用 45rem(720px) 让两列卡片舒展，
- * 同时左右留白相等；aside 占右侧留白位（grid-column 2）。 */
-.VPDoc.gallery-aside-page .content-container {
-  max-width: 45rem !important;
+.gallery-aside-page .VPDoc .content-container {
+  max-width: none !important;
   width: 100%;
-  margin-inline: auto !important;
+  margin-inline: 0 !important;
   min-width: 0;
 }
 
-.VPDoc.gallery-aside-page .aside {
+.gallery-aside-page .VPDoc .aside {
   display: block !important;
+  flex: 0 0 var(--site-aside-rail, 12.25rem) !important;
   width: var(--site-aside-rail, 12.25rem) !important;
+  min-width: var(--site-aside-rail, 12.25rem) !important;
   max-width: none !important;
   padding-left: 0 !important;
   margin-left: 0 !important;
@@ -1061,11 +1078,12 @@ body {
   top: calc(var(--vp-nav-height, 64px) + 1.5rem);
   align-self: start;
   z-index: 2;
+  overflow: hidden;
 }
 
-.VPDoc.gallery-aside-page .aside-container {
-  width: 100%;
-  max-width: none;
+.gallery-aside-page .VPDoc .aside-container {
+  width: 100% !important;
+  max-width: 100% !important;
 }
 
 .VPDoc.has-aside .aside {
@@ -1245,15 +1263,18 @@ body {
   padding-left: 0.85rem;
 }
 
-/* Gallery：隐藏默认正文目录，仅保留子页面导航 */
-.VPDoc.gallery-aside-page .VPDocAsideOutline {
+/* Gallery：隐藏默认正文目录（outline:false 仍会因 slot 渲染空标题），仅保留子页面导航。
+ * pageClass 在 .Layout 上，不能写 .VPDoc.gallery-aside-page。 */
+.gallery-aside-page .VPDocAsideOutline,
+.aside:has(.gallery-aside-outline) .VPDocAsideOutline {
   display: none !important;
 }
 
 /* VitePress 默认 <1280px 隐藏 On this page outline；我们的地板是 1024，
  * 在 1024–1279 区间强制显示，保证 fluid 区不出现 outline 突然消失的跳变。
  * gallery-aside / demo / knowledge-planet 页各自走自定义 aside，不在此列。 */
-.VPDoc.has-aside:not(.gallery-aside-page):not(.demo-page):not(.knowledge-planet-page):not(.section-gallery-page)
+.Layout:not(.gallery-aside-page):not(.demo-page):not(.knowledge-planet-page):not(.section-gallery-page)
+  .VPDoc.has-aside
   .VPDocAsideOutline {
   display: block !important;
 }
@@ -1320,11 +1341,13 @@ body {
 }
 
 /* ── Section overview galleries ── */
-.VPDoc.section-gallery-page .content {
+.VPDoc.section-gallery-page .content,
+.section-gallery-page .VPDoc .content {
   padding-top: clamp(2rem, 5vw, 4rem);
 }
 
-.VPDoc.section-gallery-page .vp-doc._page {
+.VPDoc.section-gallery-page .vp-doc._page,
+.section-gallery-page .VPDoc .vp-doc._page {
   max-width: none;
   margin: 0;
 }
