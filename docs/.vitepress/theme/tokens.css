@@ -122,7 +122,7 @@
   --demo-panel-padding: var(--site-panel-padding);
   --demo-panel-radius: var(--site-panel-radius);
   /* 有 On this page 的页面：正文右缘 ↔ On this page 左边分割线 的间距（全局唯一旋钮） */
-  --site-aside-gap: 3.00rem;
+  --site-aside-gap: 6rem;
   --demo-top-offset: 1.25rem;
   /* 非主页正文顶部与导航的统一间距（无 aside 的页面仍用；有 aside 时顶对齐靠文档流） */
   --site-doc-top: 1.25rem;
