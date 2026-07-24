@@ -118,7 +118,7 @@ npm run sync:knowledge-planet
 
 | 想改什么 | 文件 |
 | --- | --- |
-| 三栏布局、色彩 token | `KnowledgePlanet.vue` |
+| 三栏布局（可折叠左右栏）、色彩 token | `KnowledgePlanet.vue` |
 | 星云背景 | `KnowledgeNebulaBg.vue` |
 | 星尘、大气、渲染调度 | `sphere/createScene.ts`、`sphere/createRenderScheduler.ts` |
 | 星轨（球外正圆环） | `sphere/createOrbits.ts`、`sphere/constants.ts` |

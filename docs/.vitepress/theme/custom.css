@@ -444,29 +444,6 @@ body {
   max-width: none;
 }
 
-.VPNavBar .wrapper {
-  padding-left: var(--site-gutter);
-  padding-right: var(--site-gutter);
-  box-sizing: border-box;
-}
-
-.VPNavBar::after {
-  content: "";
-  display: block;
-  height: 1px;
-  max-width: calc(var(--site-page-max) - var(--site-gutter) * 2);
-  margin: 0 auto;
-  background: linear-gradient(to right, transparent, var(--site-border-strong), transparent);
-}
-
-.VPNavBarTitle .title {
-  font-family: var(--site-sans);
-  font-size: var(--site-nav-title-size);
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  color: var(--site-text) !important;
-}
-
 /* 导航与正文共用 aside 列几何；桌面 fluid，不依赖视口断点。
  * wrapper 留 gutter 内边距且不设 max-width，container 居中限宽 page-max，
  * 使导航右栏左缘与正文 aside 左缘对齐（GitHub 与 On this page 分割线共线）。 */
@@ -477,7 +454,20 @@ body {
 }
 
 .VPNavBar::after {
+  content: "";
+  display: block;
+  height: 1px;
   max-width: var(--site-page-max);
+  margin: 0 auto;
+  background: linear-gradient(to right, transparent, var(--site-border-strong), transparent);
+}
+
+.VPNavBarTitle .title {
+  font-family: var(--site-sans);
+  font-size: var(--site-nav-title-size);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--site-text) !important;
 }
 
 .VPNavBar .container {
@@ -593,17 +583,6 @@ body {
   /* flex-start：分割线+GitHub 贴在右栏左缘（= On this page 左缘），不再被 flex-end 挤到右边缘。 */
   justify-content: flex-start;
   gap: 0;
-}
-
-/* GitHub 左侧分割线落在 social-links(col4) 左缘 = container 右缘 − aside-rail，
- * 与正文 On this page 的 border-left 共线（sticky 导航与正文共用 .Layout 宽度）。 */
-.VPNavBar .menu + .social-links::before {
-  margin-left: 0;
-  margin-right: 0.75rem;
-  width: 2px;
-  height: 1.5rem;
-  background-color: var(--site-border);
-  flex: 0 0 auto;
 }
 
 /* 张载：跟在 Yutian Liao 标题后面（流式）。去掉所有竖线分割，仅以间距区分，
@@ -951,7 +930,8 @@ body {
   max-width: var(--site-page-max);
 }
 
-.VPDoc .content {
+/* 只垫主栏正文，不要命中 .VPDocAsideOutline .content（否则 On this page 标题会下移）。 */
+.VPDoc > .container > .content {
   padding-top: var(--site-doc-top, 1.25rem) !important;
 }
 
@@ -969,14 +949,12 @@ body {
   padding-right: var(--site-gutter) !important;
 }
 
-.VPDoc.section-gallery-page.gallery-aside-page:not(.has-sidebar) .content-container,
 .Layout.section-gallery-page.gallery-aside-page .VPDoc:not(.has-sidebar) .content-container {
   max-width: none;
   width: 100%;
   margin-inline: 0;
 }
 
-.VPDoc.section-gallery-page:not(.gallery-aside-page):not(.has-aside):not(.has-sidebar) .content-container,
 .Layout.section-gallery-page:not(.gallery-aside-page) .VPDoc:not(.has-aside):not(.has-sidebar) .content-container {
   max-width: var(--site-page-max);
   width: 100%;
@@ -1132,7 +1110,20 @@ body {
   width: auto;
   max-width: 100%;
   border-left: 2px solid var(--site-border);
+  padding-top: 0 !important;
   padding-left: 1rem;
+}
+
+.VPDocAsideOutline .outline-title {
+  font-family: var(--site-sans);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--site-text-muted);
+  line-height: 1.4;
+  margin: 0 0 0.35rem;
+  padding: 0;
 }
 
 /* Module top nav (Learning / Blog / Interest Journey) */
@@ -1264,17 +1255,6 @@ body {
   background: var(--site-accent-soft);
 }
 
-.VPDocAsideOutline .outline-title {
-  font-family: var(--site-sans);
-  font-size: 0.68rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--site-text-muted);
-  line-height: 1.4;
-  margin-bottom: 0.35rem;
-}
-
 .VPDocAsideOutline .outline-marker {
   background-color: var(--site-accent);
   width: 2px;
@@ -1337,7 +1317,8 @@ body {
   text-transform: uppercase;
   color: var(--site-text-muted);
   line-height: 1.4;
-  margin-bottom: 0.35rem;
+  margin: 0 0 0.35rem;
+  padding: 0;
 }
 
 .gallery-aside-outline .outline-list {
@@ -1377,15 +1358,14 @@ body {
   font-size: 0.88rem;
 }
 
-/* ── Section overview galleries ── */
-.VPDoc.section-gallery-page .content,
+/* ── Section overview galleries ──
+ * pageClass 在 .Layout 上，用 .section-gallery-page .VPDoc 命中。 */
 .section-gallery-page .VPDoc .content {
   padding-top: var(--site-doc-top, 1.25rem) !important;
 }
 
 /* 有 On this page 的 gallery overview：顶对齐分割线，去掉额外顶距 */
 .gallery-aside-page.section-gallery-page .VPDoc .content,
-.section-gallery-page.gallery-aside-page .VPDoc .content,
 .gallery-aside-page .VPDoc > .container > .content {
   padding-top: 0 !important;
 }
@@ -1399,7 +1379,6 @@ body {
   margin-top: 0 !important;
 }
 
-.VPDoc.section-gallery-page .vp-doc._page,
 .section-gallery-page .VPDoc .vp-doc._page {
   max-width: none;
   margin: 0;
@@ -2298,20 +2277,15 @@ body {
 
 .Layout.demo-page .content,
 .Layout.demo-page .content-container,
-.Layout.demo-page .main,
-.VPDoc.demo-page .content,
-.VPDoc.demo-page .content-container,
-.VPDoc.demo-page .main {
+.Layout.demo-page .main {
   max-width: none;
 }
 
-.Layout.demo-page .aside,
-.VPDoc.demo-page .aside {
+.Layout.demo-page .aside {
   display: none !important;
 }
 
-.Layout.demo-page .vp-doc._page,
-.VPDoc.demo-page .vp-doc._page {
+.Layout.demo-page .vp-doc._page {
   padding-top: 0;
 }
 
@@ -5335,14 +5309,12 @@ body {
 
 /* ── Knowledge Planet page (full viewport below nav) ──
  * pageClass 在 .Layout 上，选择器用 .knowledge-planet-page .VPDoc。 */
-.VPContent:has(.knowledge-planet-page),
 .Layout.knowledge-planet-page .VPContent {
   padding: 0 !important;
+  background: #03060e;
 }
 
-.VPContent.has-sidebar .knowledge-planet-page .VPDoc .container,
-.knowledge-planet-page .VPDoc .container,
-.VPDoc.knowledge-planet-page .container {
+.knowledge-planet-page .VPDoc .container {
   max-width: none;
   width: 100%;
   padding: 0;
@@ -5351,10 +5323,7 @@ body {
 
 .knowledge-planet-page .VPDoc .content,
 .knowledge-planet-page .VPDoc .content-container,
-.knowledge-planet-page .VPDoc .main,
-.VPDoc.knowledge-planet-page .content,
-.VPDoc.knowledge-planet-page .content-container,
-.VPDoc.knowledge-planet-page .main {
+.knowledge-planet-page .VPDoc .main {
   max-width: none;
   width: 100%;
   padding: 0 !important;
@@ -5365,39 +5334,25 @@ body {
 .knowledge-planet-page .VPDoc .vp-doc-footer,
 .knowledge-planet-page .VPDoc .prev-next,
 .knowledge-planet-page .VPDoc .edit-link,
-.knowledge-planet-page .VPDoc .last-updated,
-.VPDoc.knowledge-planet-page .aside,
-.VPDoc.knowledge-planet-page .vp-doc-footer,
-.VPDoc.knowledge-planet-page .prev-next,
-.VPDoc.knowledge-planet-page .edit-link,
-.VPDoc.knowledge-planet-page .last-updated {
+.knowledge-planet-page .VPDoc .last-updated {
   display: none !important;
 }
 
-.knowledge-planet-page .VPDoc .vp-doc._page,
-.VPDoc.knowledge-planet-page .vp-doc._page {
+.knowledge-planet-page .VPDoc .vp-doc._page {
   padding: 0;
   margin: 0;
   max-width: none;
 }
 
-.knowledge-planet-page .VPDoc .main,
-.VPDoc.knowledge-planet-page .main {
+.knowledge-planet-page .VPDoc .main {
   padding: 0;
 }
 
-body:has(.knowledge-planet-page) .VPFooter,
-.Layout.knowledge-planet-page ~ .VPFooter {
+body:has(.knowledge-planet-page) .VPFooter {
   display: none;
 }
 
-body:has(.knowledge-planet-page) .VPContent,
-.Layout.knowledge-planet-page .VPContent {
-  background: #03060e;
-}
-
-.knowledge-planet-page .VPDoc .vp-doc._page > :first-child,
-.VPDoc.knowledge-planet-page .vp-doc._page > :first-child {
+.knowledge-planet-page .VPDoc .vp-doc._page > :first-child {
   margin-top: 0;
 }
 

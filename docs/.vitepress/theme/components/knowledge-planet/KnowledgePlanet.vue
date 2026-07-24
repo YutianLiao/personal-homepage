@@ -172,6 +172,7 @@ onBeforeUnmount(() => {
   z-index: 1;
   display: grid;
   grid-template-columns: var(--km-left-col) minmax(360px, 1fr) var(--km-right-col);
+  min-width: var(--site-min-width, 1024px);
   overflow-x: auto;
   overflow-y: hidden;
   background: #03060e;

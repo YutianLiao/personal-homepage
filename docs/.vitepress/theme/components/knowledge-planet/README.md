@@ -8,7 +8,7 @@
 ```
 knowledge-planet/
 ├── KnowledgePlanetLoader.vue   # 异步入口（theme 注册）
-├── KnowledgePlanet.vue         # 三栏全屏布局 + 设计 token
+├── KnowledgePlanet.vue         # 三栏全屏布局（左右栏可折叠）+ 设计 token
 ├── KnowledgeNebulaBg.vue       # CSS 星云（冷暖对撞色）
 ├── KnowledgeLegend.vue         # 在轨计数 + 熟悉度图例
 ├── KnowledgeSearch.vue         # 搜索高亮

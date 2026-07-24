@@ -11,8 +11,16 @@
 | `--site-page-max`（72rem） | 正文与顶栏内容最大宽度，居中 |
 | `--site-min-width`（默认 1024px） | 低于此宽度时 `#app` / `.Layout` 保持该最小宽，出现横向滚动，**不重排** |
 | 强制桌面 chrome | `custom.css` 始终显示顶栏菜单与 GitHub、隐藏汉堡 / `VPNavScreen` / `VPLocalNav` / `VPNavBarExtra`；搜索为导航栏放大镜图标（点击打开本地搜索弹窗） |
+| sticky 顶栏 | `.VPNav` 为 `position: sticky`（非 fixed），进入文档流，与正文共用 `.Layout` 宽度，窄窗下也能拿到 min-width 兜底 |
 
-**边界**：窗口变窄不应触发汉堡菜单、隐藏右栏、Gallery 单列等 UI 跳变。若需整体更紧/更松，只调 `--site-min-width` 与 `--site-page-max`。
+**边界**：窗口变窄不应触发汉堡菜单、Gallery 单列等整页布局跳变。若需整体更紧/更松，只调 `--site-min-width` 与 `--site-page-max`。
+
+**允许的窄窗取舍**（非整页换布局，只藏装饰或收侧栏）：
+
+| 阈值 | 行为 |
+| --- | --- |
+| `<1200px` | 隐藏导航张载装饰（`NavMissionVerse`），避免标题与菜单挤叠 |
+| `<1100px` | Knowledge Planet 左右栏默认自动折叠为细轨（可手动展开；见下） |
 
 **顶栏 / 左栏**：顶栏在所有页面使用同一套几何（忽略 VitePress `has-sidebar` 对 Logo/菜单的偏移），翻页时位置不变。全站无左侧边栏 chrome；有 **On this page** 的文档页用不可见左栏占位对齐。
 
@@ -69,6 +77,9 @@
 | `--site-page-max` | 72rem |
 | `--site-min-width` | 1024px（桌面地板；以下横向滚动） |
 | `--site-gutter` | clamp(1.25rem, 4.5vw, 2.75rem) |
+| `--site-aside-rail` | 12.25rem（On this page / 导航 GitHub 右栏宽） |
+| `--site-aside-gap` | 正文右缘 ↔ On this page 左边分割线间距（全局旋钮） |
+| `--site-doc-top` | 1.25rem（无 aside 页正文顶距；有 aside 时顶对齐靠文档流） |
 | `--site-panel-padding` | 1.25rem 1.5rem |
 
 ## 组件
@@ -127,7 +138,7 @@
 - **章节标题 (h2)**：无衬线、英文斜体（`font-synthesis: none`）；非首个 h2 上方渐变分隔线
 - **折叠区块**：底部分隔线、summary 行式布局
 - **Demo 工作台**：左文档 + 右可视化/统计；各模块 `.site-panel` 边框
-- **Knowledge Planet**：全视口沉浸式三栏；CSS 星云背景（冷暖对撞）；左右玻璃面板；中间 Three.js 球体（知识点光晕、球面连线、球外星轨、远景星尘）；点击知识点显示详情；按需渲染降低静止时 GPU 占用
+- **Knowledge Planet**：全视口沉浸式三栏（左图例/搜索、中球体、右熟悉度列表）；CSS 星云背景；中间 Three.js 球体；点击知识点显示详情。宽窗默认展开左右栏；`<1100px` 自动折叠为细轨（用户可手动展开，之后该侧不再被 resize 自动改回）。页面壳为 `position: fixed` 贴视口，自身仍设 `min-width: var(--site-min-width)`，窄窗横滑而不挤扁
 
 ## 反模式
 

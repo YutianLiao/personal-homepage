@@ -166,7 +166,7 @@ SVG / WebP / PNG 见 `docs/public/decorative/README.md`，均为轻量素材并*
 
 ## 导航
 
-`config.ts` → `themeConfig.nav`。Interest Journey / Learning / Demo 使用 `GalleryNavGroup.vue`：名称本身是 Gallery 总览链接，悬浮或聚焦时显示子页菜单。三个分区的数据统一来自 `gallery-sections.ts`，总览由 `SectionGallery.vue` 渲染；截图位于 `docs/public/gallery/`。全站导航中的古人读书背影与两行横渠四句由 `NavMissionVerse.vue` 注入 `Layout.vue` 的 `nav-bar-content-after` slot。
+`config.ts` → `themeConfig.nav`。Interest Journey / Learning / Demo 使用 `GalleryNavGroup.vue`：名称本身是 Gallery 总览链接，悬浮或聚焦时显示子页菜单。三个分区的数据统一来自 `gallery-sections.ts`，总览由 `SectionGallery.vue` 渲染；截图位于 `docs/public/gallery/`。全站导航中的古人读书背影与两行横渠四句由 `NavMissionVerse.vue` 经 `Layout.vue` 的 `nav-bar-content-after` slot 挂载，再 Teleport 到 `.VPNavBar .title`（站点标题链接内、标题文字之后）；窗口 `<1200px` 时 CSS 隐藏该装饰以免挤叠菜单。
 
 **顶部模块导航**：仅 Hello Agent / My Notes 由 `ModuleTopNav.vue` 渲染（数据见 `module-top-navs.ts`）；Learning 总览、Blog、Interest Journey、Demo、顶层单页等均不显示。
 
