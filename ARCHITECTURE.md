@@ -2,7 +2,7 @@
 
 VitePress 个人主页。本地：`npm run dev` → `http://localhost:5173`。
 
-更完整的入门说明见根目录 [`README.md`](README.md)。写作规范见 [`WRITING_CONVENTIONS.md`](WRITING_CONVENTIONS.md)。页面校对进度见 [`PAGE_CHECKLIST.md`](PAGE_CHECKLIST.md)。
+更完整的入门说明见根目录 [`README.md`](README.md)。写作规范见 [`WRITING_CONVENTIONS.md`](WRITING_CONVENTIONS.md)。页面校对进度、待校对要点与 Git 检查游标见 [`PAGE_CHECKLIST.md`](PAGE_CHECKLIST.md)。
 
 ## 目录
 
@@ -199,6 +199,7 @@ SVG / WebP / PNG 见 `docs/public/decorative/README.md`，均为轻量素材并*
 - [ ] 公式用 `$`/`$$`，矩阵行分隔 `\\`
 - [ ] 图片放在分部 `assets/`
 - [ ] 中文文案符合 [`WRITING_CONVENTIONS.md`](WRITING_CONVENTIONS.md)
+- [ ] 页面改动已同步 [`PAGE_CHECKLIST.md`](PAGE_CHECKLIST.md)（路由条目、待校对要点、Git 游标；通用布局只记「通用布局」节）
 
 ## 关键文件
 

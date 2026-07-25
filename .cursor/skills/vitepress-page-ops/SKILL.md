@@ -4,8 +4,8 @@ description: >-
   personal-homepage(VitePress 站点)新增、修改、删除页面的标准流程与收尾清单。覆盖
   Learning 模块、Demo、Blog、Collections、Interest Journey、Knowledge Planet 与顶层单页;
   区分「内容源」与「构建产物」,处理 nav/sidebar 注册、内链、装饰资产,并在收尾时同步
-  PAGE_CHECKLIST 与项目文档。当在该仓库里创建、改动、删除页面 / 路由 / 导航 / 学习模块 / Demo,
-  或用户提到「加页面、改页面、删页面、加文章、加 Demo、加知识点」时使用。
+  PAGE_CHECKLIST(校对进度 / 待校对要点 / Git 游标)与项目文档。当在该仓库里创建、改动、删除页面 / 路由 / 导航 / 学习模块 / Demo,
+  或用户提到「加页面、改页面、删页面、加文章、加 Demo、加知识点、校对页面」时使用。
 ---
 
 # VitePress 页面操作(personal-homepage)
@@ -14,11 +14,11 @@ description: >-
 
 ## 黄金法则(先记住)
 
-1. **文档是唯一事实源,先读再动手**:仓库根 `ARCHITECTURE.md`(目录结构、注册、命令)、`README.md`(索引)、`PAGE_CHECKLIST.md`(全站页面清单)、`WRITING_CONVENTIONS.md`(文案规范)。本 skill 只是流程导航,细节以这些文档为准。
+1. **文档是唯一事实源,先读再动手**:仓库根 `ARCHITECTURE.md`(目录结构、注册、命令)、`README.md`(索引)、`PAGE_CHECKLIST.md`(校对进度 / 待校对要点 / Git 游标)、`WRITING_CONVENTIONS.md`(文案规范)。本 skill 只是流程导航,细节以这些文档为准。
 2. **区分内容源 vs 构建产物**:凡是「构建同步 / 脚本生成」的目录一律**勿手改**,改它们的**源头**再重新生成。见下表「构建产物」列。
 3. **Gallery 导航要同步**:Interest Journey / Learning / Demo 的顶栏与照片总览统一读 `gallery-sections.ts`;新增或删除子页时同步该文件与 `docs/public/gallery/` 截图。Learning 的模块顶栏与 Prev/Next 由构建从模块注册表自动生成;Demo 无 sidebar,组件在 `theme/index.ts` 注册。
 4. **文案守规范**:正文用英文标点、`-` 列表符,细则见 `WRITING_CONVENTIONS.md`。
-5. **收尾必做**:构建验证 + 同步 `PAGE_CHECKLIST.md` + 检查内链。见「收尾清单」。
+5. **收尾必做**:构建验证 + 同步 `PAGE_CHECKLIST.md`(见下节) + 检查内链。见「收尾清单」。
 
 ## 第一步:判断页面类型
 
@@ -81,6 +81,30 @@ npm run kp:redistribute          # 重算球面坐标
 npm run sync:knowledge-planet    # 仅同步 JSON → docs/public/data/
 ```
 
+## PAGE_CHECKLIST(校对清单)
+
+事实源:[`PAGE_CHECKLIST.md`](../../../PAGE_CHECKLIST.md)。承载三件事:**是否已校对**(勾选 + 日期)、**待校对要点**、**Git 检查游标**。
+
+### 何时读游标
+
+开始审视近期改动或做校对前:
+
+1. 读清单顶部「Git 检查游标」
+2. 跑 `git log <已检查到>..HEAD` 与 `git diff <已检查到> --stat`(含未提交 `git status` / `git diff`)
+3. 把新改动写入待校对要点,再推进游标到当前 `HEAD`
+
+### 改动后如何记账(收尾必做)
+
+| 改动类型 | 写哪里 | 怎么写 |
+| --- | --- | --- |
+| 通用布局 / 全站 chrome(`custom.css` 导航与 aside、`tokens.css` 布局变量、顶栏组件等) | **只写「通用布局」一节** | 该项改回 `[ ]`,追加「待校对」要点;**不要**把下面各页全部取消勾选 |
+| 单页内容或该页专属样式 / 文案 / Demo / KP 页内逻辑 | **对应路由**条目下 | 该路由改回 `[ ]`,写「待校对」要点 |
+| 增删页面 | 对应分区 | 增删路由条目;新页默认 `[ ]` |
+| 人工 / Agent 完成目视校对 | 对应项 | 勾成 `[x] … （YYYY-MM-DD）`;可清空已完成要点或留一行极短归档 |
+| 已把本次 git 范围记入清单 | 顶部游标表 | 更新 commit / hash / 说明 / 检查日期 |
+
+勾选日期格式示例:`- [x] /cv （2026-07-25）`。
+
 ## 收尾清单(每次操作后)
 
 复制并逐项确认:
@@ -92,7 +116,7 @@ npm run sync:knowledge-planet    # 仅同步 JSON → docs/public/data/
 - [ ] Gallery 子页已同步 `gallery-sections.ts` 与 `docs/public/gallery/` WebP 截图
 - [ ] 手写导航项已增删(顶层单页 `config.ts` nav;Blog 文章 `docs/blog/index.md` 列表)
 - [ ] 内链完整:无指向已删页面的死链;新页有入口(尤其 Collections 经 miscellaneous)
-- [ ] PAGE_CHECKLIST.md 已同步增删对应路由条目
+- [ ] PAGE_CHECKLIST.md:路由条目已增删;待校对要点已写入(通用→「通用布局」;单页→对应路由);若已扫完 git 则推进游标
 - [ ] 文案符合 WRITING_CONVENTIONS.md(英文标点、`-` 列表)
 - [ ] `npm run build` 通过(会自动跑 learning / knowledge-planet / sudoku 同步)
 ```
@@ -101,16 +125,17 @@ npm run sync:knowledge-planet    # 仅同步 JSON → docs/public/data/
 
 顺序:**先项目文档,再本 skill**。
 
-- **每次增删页面**:必更 `PAGE_CHECKLIST.md`(它就是全站页面清单)。这是日常同步,不算改流程。
-- **改了流程/约定本身**才更新文档:新增了一种页面类型、改了注册机制或目录约定、加了新脚本/命令 → 更新仓库根 `ARCHITECTURE.md`(目录、关键文件表、Agent 检查清单)与 `README.md` 索引;必要时更新 `WRITING_CONVENTIONS.md`。
-- **仅当上述「流程/约定」变化后**,才回来更新本 `SKILL.md`,使「页面类型表 / 三个流程 / 收尾清单」与项目保持一致。**日常增删单个页面不要改本 skill**——否则它会和文档重复、易过时。
-- 判据:如果你这次操作让「未来别人加页面的步骤」发生了变化,就更新文档(可能还有 skill);如果只是多/少了一个页面,只更 `PAGE_CHECKLIST.md`。
+- **每次增删页面或产生需校对的改动**:必更 `PAGE_CHECKLIST.md`(路由、要点、必要时游标)。这是日常同步,不算改流程。
+- **改了流程/约定本身**才更新文档:新增了一种页面类型、改了注册机制或目录约定、加了新脚本/命令、或改了校对清单的用法 → 更新仓库根 `ARCHITECTURE.md` / `README.md`;必要时更新 `WRITING_CONVENTIONS.md`。
+- **仅当上述「流程/约定」变化后**,才回来更新本 `SKILL.md`,使「页面类型表 / 三个流程 / PAGE_CHECKLIST 规则 / 收尾清单」与项目保持一致。**日常增删单个页面不要改本 skill**——否则它会和文档重复、易过时。
+- 判据:如果你这次操作让「未来别人加页面或记账校对的步骤」发生了变化,就更新文档(可能还有 skill);如果只是多/少了一个页面或多写了几条待校对要点,只更 `PAGE_CHECKLIST.md`。
 
 ## 参考文档
 
+- 按任务复制的 Prompt 参考(不全量跑 skill 时用):[`PROMPT_REFERENCE.md`](PROMPT_REFERENCE.md)
 - 目录结构 / 注册 / 命令:[`../../../ARCHITECTURE.md`](../../../ARCHITECTURE.md)
 - 文档索引 / 快速开始:[`../../../README.md`](../../../README.md)
-- 全站页面清单:[`../../../PAGE_CHECKLIST.md`](../../../PAGE_CHECKLIST.md)
+- 校对清单 / Git 游标:[`../../../PAGE_CHECKLIST.md`](../../../PAGE_CHECKLIST.md)
 - 文案规范:[`../../../WRITING_CONVENTIONS.md`](../../../WRITING_CONVENTIONS.md)
 - Knowledge Planet:[`../../../knowledge-planet/README.md`](../../../knowledge-planet/README.md)
 - 站点配置(nav/sidebar):[`../../../docs/.vitepress/config.ts`](../../../docs/.vitepress/config.ts)

@@ -579,10 +579,26 @@ body {
   margin-left: 0;
   /* 覆盖 VitePress 默认 .social-links[data-v]{margin-right:-8px}，
    * 否则 social-links 被向右推 8px、溢出容器，分割线与 On this page 错位。 */
-  margin-right: 0;
+  margin-right: 0 !important;
   /* flex-start：分割线+GitHub 贴在右栏左缘（= On this page 左缘），不再被 flex-end 挤到右边缘。 */
   justify-content: flex-start;
   gap: 0;
+}
+
+/* GitHub 左侧分割线贴在 social-links(col4) 左缘 = container 右缘 − aside-rail，
+ * 与正文 On this page 的 border-left 共线。
+ * DOM 顺序是 menu → translations → appearance → social-links（前两者 display:none
+ * 仍占兄弟关系），VitePress 实际命中的是 .appearance + .social-links::before
+ * （默认 margin-left: 16px）。必须覆盖这条，不能写 .menu + .social-links。 */
+.VPNavBar .appearance + .social-links::before,
+.VPNavBar .social-links::before {
+  content: "";
+  margin-left: 0 !important;
+  margin-right: 0.75rem;
+  width: 2px;
+  height: 1.5rem;
+  background-color: var(--site-border);
+  flex: 0 0 auto;
 }
 
 /* 张载：跟在 Yutian Liao 标题后面（流式）。去掉所有竖线分割，仅以间距区分，

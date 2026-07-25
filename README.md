@@ -16,7 +16,7 @@ npm run dev
 
 | 文档 | 内容 |
 | --- | --- |
-| [`PAGE_CHECKLIST.md`](PAGE_CHECKLIST.md) | 全站页面校对 TODO |
+| [`PAGE_CHECKLIST.md`](PAGE_CHECKLIST.md) | 页面校对进度、待校对要点、Git 检查游标 |
 | [`ARCHITECTURE.md`](ARCHITECTURE.md) | 目录结构、模块注册、构建管线、常用命令 |
 | [`DESIGN.md`](DESIGN.md) | 视觉规范、tokens、布局与响应式策略 |
 | [`WRITING_CONVENTIONS.md`](WRITING_CONVENTIONS.md) | 中文标点、链接、术语写法 |
