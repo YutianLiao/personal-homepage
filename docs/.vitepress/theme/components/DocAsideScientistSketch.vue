@@ -5,31 +5,39 @@ import { useDocAsideScientist } from "../composables/useDocAsideScientist";
 
 const { scientist } = useDocAsideScientist();
 
-/** Keep previous portrait visible until the next one finishes decoding. */
-const displaySrc = ref<string | null>(null);
-const displayName = ref<string | null>(null);
-const fading = ref(false);
-const ready = ref(false);
-
 const targetSrc = computed(() =>
   scientist.value ? withBase(scientist.value.image) : null
 );
 
+/** SSR-initialized so the first load paints immediately without hydration flash;
+ *  subsequent route swaps decode offscreen before fading in. */
+const displaySrc = ref<string | null>(targetSrc.value);
+const displayName = ref<string | null>(scientist.value?.name ?? null);
+const fading = ref(false);
+const mounted = ref(false);
+
 onMounted(() => {
-  ready.value = true;
+  mounted.value = true;
 });
 
 watch(
-  [targetSrc, ready],
-  ([src, isReady], _prev, onCleanup) => {
-    if (!isReady) return;
+  targetSrc,
+  (src, _prev, onCleanup) => {
     if (!src) {
       displaySrc.value = null;
       displayName.value = null;
       fading.value = false;
       return;
     }
-    if (src === displaySrc.value) return;
+    if (src === displaySrc.value) {
+      displayName.value = scientist.value?.name ?? null;
+      return;
+    }
+    if (!mounted.value || typeof Image === "undefined") {
+      displaySrc.value = src;
+      displayName.value = scientist.value?.name ?? null;
+      return;
+    }
 
     let cancelled = false;
     onCleanup(() => {
@@ -42,7 +50,7 @@ watch(
       try {
         if (typeof img.decode === "function") await img.decode();
       } catch {
-        /* decode can reject on abort; still swap if load succeeded */
+        /* still swap if load succeeded */
       }
       if (cancelled) return;
       fading.value = true;
@@ -59,8 +67,7 @@ watch(
       fading.value = false;
     };
     img.src = src;
-  },
-  { immediate: true }
+  }
 );
 
 function hideBroken(e: Event) {
@@ -80,6 +87,8 @@ function hideBroken(e: Event) {
       class="site-sketch-decor__img"
       :src="displaySrc"
       :alt="displayName ?? ''"
+      width="360"
+      height="540"
       decoding="async"
       draggable="false"
       @error="hideBroken"
@@ -90,6 +99,7 @@ function hideBroken(e: Event) {
 <style scoped>
 .doc-aside-scientist {
   width: min(100%, 9rem);
+  aspect-ratio: 2 / 3;
   margin-top: 1.35rem;
   transition: opacity 160ms ease;
 }

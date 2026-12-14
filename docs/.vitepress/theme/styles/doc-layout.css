@@ -1,0 +1,407 @@
+/* ── Doc layout, right outline, learning chrome, archive & full-bleed page shells ── */
+
+.Layout .VPDoc {
+  padding-top: var(--site-doc-top, 1.25rem);
+  padding-bottom: 4.5rem;
+  padding-left: var(--site-gutter);
+  padding-right: var(--site-gutter);
+  box-sizing: border-box;
+}
+
+.Layout .VPDoc > .container {
+  max-width: var(--site-page-max);
+  width: 100%;
+  margin-inline: auto;
+}
+
+.Layout .VPDoc > .container > .content {
+  padding: 0;
+}
+
+/* Single-column docs (no right TOC): left edge aligns cleanly with top nav and hero. */
+.Layout .VPDoc:not(.has-aside):not(.has-sidebar) .content-container {
+  max-width: var(--site-content-max);
+  margin-inline: 0;
+}
+
+.Layout.section-gallery-page .VPDoc .content-container {
+  max-width: none;
+  width: 100%;
+  margin-inline: 0;
+}
+
+/* ── Desktop (>= 1024px): 2-column doc grid with right-hand On this page rail ── */
+@media (min-width: 1024px) {
+  .Layout:not(.demo-page):not(.knowledge-planet-page) .VPDoc.has-aside > .container,
+  .Layout.gallery-aside-page .VPDoc > .container {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--site-aside-rail, 12.25rem);
+    column-gap: var(--site-aside-gap);
+    align-items: start;
+    max-width: var(--site-page-max);
+    width: 100%;
+  }
+
+  .Layout:not(.demo-page):not(.knowledge-planet-page) .VPDoc.has-aside > .container > .content,
+  .Layout.gallery-aside-page .VPDoc > .container > .content {
+    grid-column: 1;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    padding: 0;
+  }
+
+  .Layout:not(.demo-page):not(.knowledge-planet-page) .VPDoc.has-aside .content-container,
+  .Layout.gallery-aside-page .VPDoc .content-container {
+    max-width: none;
+    width: 100%;
+    margin-inline: 0;
+    min-width: 0;
+  }
+
+  .Layout:not(.demo-page):not(.knowledge-planet-page) .VPDoc.has-aside .aside,
+  .Layout.gallery-aside-page .VPDoc .aside {
+    display: block;
+    flex: 0 0 var(--site-aside-rail, 12.25rem);
+    width: var(--site-aside-rail, 12.25rem);
+    min-width: var(--site-aside-rail, 12.25rem);
+    max-width: none;
+    padding-left: 0;
+    margin-left: 0;
+    grid-column: 2;
+    position: sticky;
+    top: calc(var(--vp-nav-height, 64px) + var(--site-doc-top, 1.25rem));
+    align-self: start;
+    z-index: 2;
+  }
+
+  .Layout:not(.demo-page):not(.knowledge-planet-page) .VPDoc.has-aside .aside-container,
+  .Layout.gallery-aside-page .VPDoc .aside-container {
+    position: relative;
+    top: auto;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    max-height: none;
+    padding-top: 0;
+    overflow: visible;
+  }
+
+  /* Ensure On this page renders between 1024px and 1279px (VitePress default hides <1280px) */
+  .Layout:not(.gallery-aside-page):not(.demo-page):not(.knowledge-planet-page):not(.section-gallery-page)
+    .VPDoc.has-aside
+    .VPDocAsideOutline {
+    display: block;
+  }
+}
+
+/* ── Tablet & Mobile (< 1024px): crisp single-column reading ── */
+@media (max-width: 1023px) {
+  .Layout .VPDoc {
+    padding-bottom: 3rem;
+  }
+
+  .Layout .VPDoc .aside {
+    display: none;
+  }
+
+  .Layout .VPDoc > .container,
+  .Layout .VPDoc > .container > .content,
+  .Layout .VPDoc .content-container {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    padding: 0;
+    margin-inline: 0;
+  }
+}
+
+.VPDoc .aside-curtain {
+  display: none;
+}
+
+.VPDocAsideOutline .content {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  border-left: 2px solid var(--site-border);
+  padding-top: 0;
+  padding-left: 1rem;
+}
+
+.VPDocAsideOutline .outline-title {
+  font-family: var(--site-sans);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--site-text-muted);
+  line-height: 1.4;
+  margin: 0 0 0.4rem;
+  padding: 0;
+}
+
+.VPDocAsideOutline .outline-marker {
+  background-color: var(--site-accent);
+  width: 2px;
+  left: -2px;
+}
+
+.VPDocAsideOutline .outline-link {
+  font-family: var(--site-sans);
+  font-size: 0.85rem;
+  font-weight: 450;
+  line-height: 1.48;
+  color: var(--site-text-muted);
+  transition: color 0.15s ease;
+}
+
+.VPDocAsideOutline .outline-link:hover,
+.VPDocAsideOutline .outline-link.active {
+  color: var(--site-accent);
+}
+
+.VPDocAsideOutline .outline-link.nested {
+  font-size: 0.81rem;
+  padding-left: 0.85rem;
+}
+
+/* Gallery overview: hide default heading TOC, keep subpage list */
+.gallery-aside-page .VPDocAsideOutline,
+.aside:has(.gallery-aside-outline) .VPDocAsideOutline {
+  display: none;
+}
+
+.gallery-aside-outline {
+  display: block;
+}
+
+.gallery-aside-outline .content {
+  position: relative;
+  display: block;
+  width: auto;
+  max-width: 100%;
+  border-left: 2px solid var(--site-border);
+  padding-left: 1rem;
+}
+
+.gallery-aside-outline .outline-title {
+  font-family: var(--site-sans);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--site-text-muted);
+  line-height: 1.4;
+  margin: 0 0 0.4rem;
+  padding: 0;
+}
+
+.gallery-aside-outline .outline-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.gallery-aside-outline .outline-item + .outline-item {
+  margin-top: 0.18rem;
+}
+
+.gallery-aside-outline .outline-link {
+  display: block;
+  font-family: var(--site-sans);
+  font-size: 0.85rem;
+  font-weight: 450;
+  line-height: 1.48;
+  color: var(--site-text-muted);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.gallery-aside-outline .outline-link:hover,
+.gallery-aside-outline .outline-link.active {
+  color: var(--site-accent);
+}
+
+.VPDocFooter {
+  margin-top: 2.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--site-border);
+}
+
+.VPDocFooter .pager-link {
+  font-family: var(--site-sans);
+  font-size: 0.88rem;
+}
+
+/* ── Learning module chrome (reading time, pager) ── */
+.learning-module-reading-time {
+  margin: 0 0 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--vp-c-divider);
+  text-align: right;
+  font-family: var(--site-sans);
+  font-size: var(--site-reading-time-size);
+  color: var(--site-text-muted);
+}
+
+.learning-module-pager {
+  display: flex;
+  justify-content: space-between;
+  align-items: stretch;
+  gap: 1rem;
+  margin: 2.5rem 0 0;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--vp-c-divider);
+}
+
+.learning-module-pager__spacer {
+  flex: 1;
+}
+
+.learning-module-pager__link {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  max-width: 48%;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: var(--site-radius);
+  text-decoration: none;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.learning-module-pager__link:hover {
+  border-color: var(--site-accent);
+  background: var(--vp-c-bg-soft);
+}
+
+.learning-module-pager__link--next {
+  margin-left: auto;
+  text-align: right;
+}
+
+.learning-module-pager__label {
+  font-family: var(--site-sans);
+  font-size: var(--site-pager-label-size);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--site-accent);
+}
+
+.learning-module-pager__title {
+  font-size: var(--site-pager-title-size);
+  color: var(--vp-c-text-1);
+  line-height: 1.4;
+}
+
+@media (max-width: 639px) {
+  .learning-module-pager {
+    flex-direction: column;
+  }
+
+  .learning-module-pager__spacer {
+    display: none;
+  }
+
+  .learning-module-pager__link {
+    max-width: 100%;
+  }
+
+  .learning-module-pager__link--next {
+    margin-left: 0;
+    text-align: left;
+  }
+}
+
+/* ── Interest Journey (accordion only; headings use global .vp-doc h2) ── */
+.vp-doc.interest-journey-page details {
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-bottom: 1px solid var(--site-border);
+}
+
+.vp-doc.interest-journey-page > h2 + details,
+.vp-doc.interest-journey-page details + details {
+  margin-top: 0;
+}
+
+.vp-doc.interest-journey-page > h2:not(:first-of-type) {
+  margin-top: 2.75rem;
+}
+
+.vp-doc.interest-journey-page details summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.7rem 0.25rem;
+  cursor: pointer;
+  font-family: var(--site-sans);
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: var(--site-text-secondary);
+  transition: color 0.15s ease, background 0.15s ease;
+  user-select: none;
+  border-radius: var(--site-radius);
+}
+
+.vp-doc.interest-journey-page details summary::-webkit-details-marker {
+  display: none;
+}
+
+.vp-doc.interest-journey-page details summary::after {
+  content: "+";
+  flex-shrink: 0;
+  width: 1.25rem;
+  text-align: center;
+  font-size: 1.05rem;
+  line-height: 1;
+  color: var(--site-text-muted);
+}
+
+.vp-doc.interest-journey-page details[open] summary::after {
+  content: "−";
+  color: var(--site-accent);
+}
+
+.vp-doc.interest-journey-page details summary:hover {
+  color: var(--site-text);
+  background: color-mix(in srgb, var(--site-accent-soft) 50%, transparent);
+}
+
+.vp-doc.interest-journey-page details summary strong {
+  font-weight: 500;
+  font-style: normal;
+  color: inherit;
+}
+
+.vp-doc.interest-journey-page details > ul {
+  margin: 0 0 0.75rem;
+  padding: 0.35rem 0 0.65rem 1.35rem;
+}
+
+.vp-doc.interest-journey-page details > ul > li {
+  margin: 0.32rem 0;
+}
+
+/* ── Demo page shell (layout: page) ── */
+.Layout.demo-page .VPContent,
+.Layout.demo-page .VPContent.has-sidebar {
+  padding: var(--demo-top-offset, 1.25rem) var(--site-gutter) 3rem;
+}
+
+/* ── Knowledge Planet page shell (layout: page, full viewport below sticky dark nav) ── */
+.Layout.knowledge-planet-page,
+.Layout.knowledge-planet-page .VPContent {
+  padding: 0;
+  background: #03060e;
+}
+
+body:has(.knowledge-planet-page) .VPFooter {
+  display: none;
+}

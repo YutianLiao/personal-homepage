@@ -33,7 +33,7 @@ description: Hello Agent · 第二部分：注意力机制
 English sentence  →  Neural Network  →  French sentence
 ```
 
-![论文 Abstract 原文截图](./assets/paper-page-1.png)
+![论文 Abstract 原文截图](./assets/paper-page-1.webp)
 
 *图 0-1. 论文 Abstract 原文。核心结论：LSTM 在 WMT'14 英译法上 BLEU 34.8（BLEU：Bilingual Evaluation Understudy，机器翻译自动评测分数，比较译文与人工参考的 n-gram 重叠，越高越好），首次显著超越纯 SMT（Statistical Machine Translation，统计机器翻译）基线 33.3。*
 
@@ -57,9 +57,9 @@ English sentence  →  Neural Network  →  French sentence
 
 ### 条件概率分解
 
-$$p(y_{1},\\ldots ,y_{T′} | x_{1},\\ldots ,x_{T}) = \\prod _{t=1}^{T′} p(y_{t} | v, y_{1},\\ldots ,y_{t-1})$$
+$$p(y_{1},\ldots,y_{T'} \mid x_{1},\ldots,x_{T}) = \prod_{t=1}^{T'} p(y_{t} \mid v, y_{1},\ldots,y_{t-1})$$
 
-其中 $v$ 为 Encoder 最后时刻的隐藏状态；每个 $p(y_{t}|\\ldots )$ 为词表上的 softmax。句子以特殊符号 `<EOS>` 结束，从而对任意长度序列定义分布。
+其中 $v$ 为 Encoder 最后时刻的隐藏状态；每个 $p(y_{t} \mid \ldots)$ 为词表上的 softmax。句子以特殊符号 `<EOS>` 结束，从而对任意长度序列定义分布。
 
 <div class="learning-module-figure" v-pre>
 <figure><svg viewBox="0 0 960 300" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="dots4b" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="0.9" fill="#E3E2DC"></circle></pattern></defs><rect width="100%" height="100%" fill="#f5f4ed"></rect><rect width="100%" height="100%" fill="url(#dots4b)" opacity="0.55"></rect><text x="80" y="38" fill="#9B1C1C" font-size="13" font-weight="600" font-family="monospace" letter-spacing="3">FIGURE 4b</text> <text x="210" y="38" fill="#504e49" font-size="13" font-family="monospace" letter-spacing="3">Softmax：分数 → 概率</text> <line x1="80" y1="52" x2="880" y2="52" stroke="#9B1C1C" stroke-width="0.8"></line><text x="100" y="95" fill="#504e49" font-size="13" font-weight="600">scores</text> <rect x="80" y="105" width="80" height="44" rx="4" fill="#faf9f5" stroke="#504e49"></rect><text x="120" y="132" fill="#141413" font-size="14" text-anchor="middle">Je: 2.0</text> <rect x="170" y="105" width="80" height="44" rx="4" fill="#faf9f5" stroke="#504e49"></rect><text x="210" y="132" fill="#141413" font-size="14" text-anchor="middle">t'aime: 1.0</text> <rect x="260" y="105" width="80" height="44" rx="4" fill="#faf9f5" stroke="#504e49"></rect><text x="300" y="132" fill="#141413" font-size="14" text-anchor="middle">vous: 0.5</text> <text x="370" y="132" fill="#9B1C1C" font-size="20">→</text> <text x="400" y="95" fill="#504e49" font-size="13" font-weight="600">exp</text> <rect x="400" y="105" width="80" height="44" rx="4" fill="#faf9f5" stroke="#504e49"></rect><text x="440" y="132" fill="#141413" font-size="13" text-anchor="middle">7.39</text> <rect x="490" y="105" width="80" height="44" rx="4" fill="#faf9f5" stroke="#504e49"></rect><text x="530" y="132" fill="#141413" font-size="13" text-anchor="middle">2.72</text> <rect x="580" y="105" width="80" height="44" rx="4" fill="#faf9f5" stroke="#504e49"></rect><text x="620" y="132" fill="#141413" font-size="13" text-anchor="middle">1.65</text> <text x="680" y="132" fill="#9B1C1C" font-size="20">→</text> <text x="710" y="95" fill="#504e49" font-size="13" font-weight="600">÷ Σ</text> <rect x="710" y="105" width="80" height="44" rx="4" fill="#FDF2F2" stroke="#9B1C1C" stroke-width="1.4"></rect><text x="750" y="132" fill="#9B1C1C" font-size="14" font-weight="600" text-anchor="middle">0.63</text> <rect x="800" y="105" width="80" height="44" rx="4" fill="#faf9f5" stroke="#504e49"></rect><text x="840" y="132" fill="#141413" font-size="14" text-anchor="middle">0.23</text> <text x="100" y="200" fill="#9B1C1C" font-size="13" font-weight="600">概率分布（和为 1）</text> <rect x="80" y="210" width="800" height="24" rx="4" fill="#FDF2F2" stroke="#9B1C1C" stroke-width="0.8"></rect><rect x="80" y="210" width="504" height="24" rx="4" fill="#9B1C1C" opacity="0.7"></rect><rect x="584" y="210" width="184" height="24" fill="#504e49" opacity="0.4"></rect><rect x="768" y="210" width="112" height="24" fill="#504e49" opacity="0.25"></rect><text x="120" y="227" fill="#fff" font-size="11">Je 63%</text> <text x="650" y="227" fill="#141413" font-size="11">t'aime 23%</text> <text x="820" y="227" fill="#141413" font-size="11">vous 14%</text> <text x="80" y="275" fill="#504e49" font-size="14">Decoder 每步对词表做 softmax：p(word) = exp(score) / Σ exp(scores)</text></svg><figcaption>图 5-2. Softmax 示意：三个候选词 Je / t'aime / vous 的分数 [2.0, 1.0, 0.5] 经 exp 归一化为概率。</figcaption></figure>
@@ -108,7 +108,7 @@ Encoder 与 Decoder 各用一套 LSTM，而非共享同一网络。
 
 将源语言词序反转，目标句不变：
 
-$$\\alpha \\beta \\gamma $$
+$$\alpha \;\beta \;\gamma$$
 
 > 入门例子 · 源句反转如何缩短「第一条词对第一条词」的距离
 > 英 → 法：`I am happy` → `Je suis heureux`。正常顺序下，Encoder 先读 `I`，但要等很久 Decoder 才在末尾生成 `heureux`，首尾对齐路径极长。
@@ -116,11 +116,11 @@ $$\\alpha \\beta \\gamma $$
 
 效果：测试困惑度 5.8→4.7，BLEU 25.9→30.6（单模型，beam=12；beam 见第 07 章）。
 
-![论文 Figure 1 反转示意](./assets/paper-fig1-crop.png)
+![论文 Figure 1 反转示意](./assets/paper-fig1-crop.webp)
 
 *图 6-1. 论文 Figure 1：Encoder 读入反转后的源句 "C B A"，Decoder 生成 "W X Y Z"。反转使源句首词与目标句首词在时间上紧邻，缩短 minimal time lag，优化更容易。*
 
-![论文 3.3 节 Reversing the Source Sentences](./assets/paper-reverse-crop.png)
+![论文 3.3 节 Reversing the Source Sentences](./assets/paper-reverse-crop.webp)
 
 *图 6-2. 论文 §3.3 原文截图（裁剪）：反转源句大幅降低 minimal time lag，使反向传播更容易在源句与目标句之间「建立通信」。*
 
@@ -145,7 +145,7 @@ $$\\alpha \\beta \\gamma $$
 
 ### 训练目标
 
-$$maximize Σ_{(S,T)} (1/|S|) \\cdot log p(T | S)$$
+$$\operatorname{maximize} \sum_{(S,T)} \frac{1}{|S|} \cdot \log p(T \mid S)$$
 
 即：给定源句 $S$，让模型给**正确译文** $T$ 尽可能高的概率；除以源句长度做归一化。
 
@@ -153,7 +153,7 @@ $$maximize Σ_{(S,T)} (1/|S|) \\cdot log p(T | S)$$
 
 条件概率分解为各步 softmax 概率的**连乘**：
 
-$$p(T|S) = \\prod _{t=1}^{|T|} p(y_{t} | y_{1},\\ldots ,y_{t-1}, S)$$
+$$p(T \mid S) = \prod_{t=1}^{|T|} p(y_{t} \mid y_{1},\ldots,y_{t-1}, S)$$
 
 训练时用 **Teacher Forcing**：Decoder 每步输入参考译文 $T$ 的**真实前词**，而非模型自己的预测。每步损失为与正确下一词的**交叉熵**（等价于负对数概率）。
 
@@ -165,9 +165,9 @@ $$p(T|S) = \\prod _{t=1}^{|T|} p(y_{t} | y_{1},\\ldots ,y_{t-1}, S)$$
 
 ### 推理：argmax 与 Beam Search
 
-$$T\\hat = argmax_{T} p(T | S)$$
+$$\hat{T} = \arg\max_{T} p(T \mid S)$$
 
-推理时要找概率最高的整句译文 $T\\hat $。但法文句子有无穷多种组合，无法穷举。Beam Search（束搜索）是实用的近似算法：每步只保留当前最有希望的 $B$ 条「半成品句子」（部分假设），不断扩展、筛选，直到生成 `<EOS>`。
+推理时要找概率最高的整句译文 $\hat{T}$。但法文句子有无穷多种组合，无法穷举。Beam Search（束搜索）是实用的近似算法：每步只保留当前最有希望的 $B$ 条「半成品句子」（部分假设），不断扩展、筛选，直到生成 `<EOS>`。
 
 > 入门例子 · 源句 you love I → 法文，对比 beam=1 与 beam=2
 > 源句经反转后为 `you love I`（对应英文 `I love you`），正确译文 `Je t'aime`。假设 Decoder 首步只有两个主要候选（示意概率）：
@@ -204,7 +204,7 @@ $$T\\hat = argmax_{T} p(T | S)$$
 
 ## 训练细节与工程优化
 
-![论文训练细节与实验设置](./assets/paper-train-crop.png)
+![论文训练细节与实验设置](./assets/paper-train-crop.webp)
 
 *图 8-1. 论文 §3.2–3.4 原文截图（裁剪）：训练目标、Beam Search 解码、反转源句与超参数设置。*
 
@@ -225,10 +225,10 @@ $$T\\hat = argmax_{T} p(T | S)$$
 
 ### 梯度裁剪（Gradient Clipping）
 
-LSTM 缓解梯度消失（vanishing），但仍可能出现梯度爆炸（exploding）。每 batch 计算梯度范数 $s = ‖g‖_{2}$；若 $s > 5$，则按比例缩放到 5，防止一步更新把权重「冲飞」。
+LSTM 缓解梯度消失（vanishing），但仍可能出现梯度爆炸（exploding）。每 batch 计算梯度范数 $s = \|g\|_{2}$；若 $s > 5$，则按比例缩放到 5，防止一步更新把权重「冲飞」。
 
 > 入门例子 · 梯度裁剪
-> 假设某 batch 算得 $‖g‖_{2} = 20$，阈值 5。不裁剪的话，参数更新步长是正常情况的 4 倍，训练可能震荡甚至发散。裁剪后等效于把梯度缩小为原来的 $5/20 = 1/4$，更新更稳。
+> 假设某 batch 算得 $\|g\|_{2} = 20$，阈值 5。不裁剪的话，参数更新步长是正常情况的 4 倍，训练可能震荡甚至发散。裁剪后等效于把梯度缩小为原来的 $5/20 = 1/4$，更新更稳。
 
 ### 分桶（Bucketing）
 
@@ -274,7 +274,7 @@ LSTM 缓解梯度消失（vanishing），但仍可能出现梯度爆炸（explod
 
 > 入门例子 · 用 "I love you" 理解 BPTT
 > 前向：读 `I`→`love`→`you`，得到 $h_{1},h_{2},h_{3}$，计算损失 $L$（比如预测下一个词对不对）。
-> 反向：从 $L$ 出发，先算 $\\partial L/\\partial h_{3}$，再传到 $h_{2}$、$h_{1}$——路径就是图 3-1 那条链。对 $W_{hh}$ 的更新 = 三个时间步各自算出的梯度**之和**。翻译任务中 Encoder 必须读完整句，因此做**完整 BPTT**，不能半路截断。
+> 反向：从 $L$ 出发，先算 $\partial L/\partial h_{3}$，再传到 $h_{2}$、$h_{1}$——路径就是图 3-1 那条链。对 $W_{hh}$ 的更新 = 三个时间步各自算出的梯度**之和**。翻译任务中 Encoder 必须读完整句，因此做**完整 BPTT**，不能半路截断。
 
 ### 批次内时间步长
 
@@ -291,7 +291,15 @@ LSTM 缓解梯度消失（vanishing），但仍可能出现梯度爆炸（explod
 
 #### 数值例：2 维隐藏、3 时间步（共享 W）
 
-$$设 W_{hh} 为 2×2，h_{0} = [0, 0]\\\\\\\\ t=1: h_{1} = tanh(W_{hx}\\cdot x_{1} + W_{hh}\\cdot h_{0})\\\\ t=2: h_{2} = tanh(W_{hx}\\cdot x_{2} + W_{hh}\\cdot h_{1}) ← 仍是同一个 W_{hh}\\\\ t=3: h_{3} = tanh(W_{hx}\\cdot x_{3} + W_{hh}\\cdot h_{2})\\\\\\\\ 反向传播：\\partial L/\\partial W_{hh} = \\partial L/\\partial W_{hh}|_{1} + \\partial L/\\partial W_{hh}|_{2} + \\partial L/\\partial W_{hh}|_{3}$$
+$$
+\begin{aligned}
+&\text{设 } W_{hh} \in \mathbb{R}^{2\times 2},\; h_{0} = [0, 0] \\
+t=1:\;& h_{1} = \tanh(W_{hx}\cdot x_{1} + W_{hh}\cdot h_{0}) \\
+t=2:\;& h_{2} = \tanh(W_{hx}\cdot x_{2} + W_{hh}\cdot h_{1}) \quad \text{（仍是同一个 } W_{hh}\text{）} \\
+t=3:\;& h_{3} = \tanh(W_{hx}\cdot x_{3} + W_{hh}\cdot h_{2}) \\
+\text{反向传播：}\;& \frac{\partial L}{\partial W_{hh}} = \left.\frac{\partial L}{\partial W_{hh}}\right|_{1} + \left.\frac{\partial L}{\partial W_{hh}}\right|_{2} + \left.\frac{\partial L}{\partial W_{hh}}\right|_{3}
+\end{aligned}
+$$
 
 「每行数字不同」≠「权重不共享」：它们同属一个矩阵 W；共享的是**参数对象**，不是数值复制。
 
@@ -302,7 +310,7 @@ $$设 W_{hh} 为 2×2，h_{0} = [0, 0]\\\\\\\\ t=1: h_{1} = tanh(W_{hx}\\cdot x_
 > 不会。参数量爆炸、无法并行、破坏等变性。
 
 > Q7. 共享权重如何变成矩阵乘法？
-> 千路标量运算叠成 $h = W\\cdot x + b$，一次 GEMM 利用 GPU 吞吐。
+> 千路标量运算叠成 $h = W\cdot x + b$，一次 GEMM 利用 GPU 吞吐。
 
 > Q8. 每行数字不同是否意味着权重不同？
 > 行对应输出维度分量；共享的是整个参数矩阵 $W$，不是「每个单元一份拷贝」。
@@ -343,7 +351,7 @@ $$设 W_{hh} 为 2×2，h_{0} = [0, 0]\\\\\\\\ t=1: h_{1} = tanh(W_{hx}\\cdot x_
 
 ### 句向量可视化（§3.8）
 
-![论文 Figure 2 句向量 PCA 可视化](./assets/paper-fig2-6.png)
+![论文 Figure 2 句向量 PCA 可视化](./assets/paper-fig2-6.webp)
 
 *图 10-1. 论文 Figure 2：把 LSTM 隐藏状态做 PCA（Principal Component Analysis，主成分分析，一种降维可视化）投影到 2D。语义相近的句子聚在一起；对词序敏感，对主动/被动改写相对不敏感。*
 

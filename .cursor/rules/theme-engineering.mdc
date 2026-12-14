@@ -1,0 +1,12 @@
+---
+description: Rules for VitePress theme components, composables, and stylesheets
+globs:
+  - "docs/.vitepress/theme/**"
+---
+
+- Import only public VitePress APIs (`"vitepress"`, `"vitepress/theme-without-fonts"`). Never import `vitepress/dist/client/*`.
+- Wrap all programmatic internal routes/assets with `withBase(...)` and reuse route helpers from `theme/utils/route.ts`.
+- Keep global CSS in `tokens.css` and `styles/{fonts,base,nav,doc-layout,gallery,home}.css`; avoid `!important` (use structured selectors).
+- Keep heavy demo CSS inside each async component's own folder (`tokenizer/tokenizer.css`, `sudoku/sudoku.css`).
+- Do not import `katex` or `mermaid` into client bundles.
+- Maintain layered responsiveness: clean single-column reading below 1024px/768px while preserving the desktop 4-column nav/aside alignment above 1024px.

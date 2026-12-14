@@ -87,5 +87,8 @@ export function countLatinLetters(text: string): number {
 }
 
 export const SAMPLE_TEXTS = [
-  "I have a dream that one day… the sons of former slaves and the sons of former slave-owners will be able to sit down together at the table of brotherhood."
+  "I have a dream that one day... the sons of former slaves and the sons of former slave-owners will be able to sit down together at the table of brotherhood.",
+  "大语言模型通过 Subword 分词（如 BPE、WordPiece）在词表大小与序列长度之间取得平衡：Transformer 架构让上下文建模真正可扩展。",
+  "def softmax(logits: list[float]) -> list[float]:\n    m = max(logits)\n    exps = [math.exp(x - m) for x in logits]\n    return [e / sum(exps) for e in exps]",
+  "Euler's identity e^(iπ) + 1 = 0 links five constants; UTF-8 encodes 数学 & 🚀 across multi-byte sequences."
 ];

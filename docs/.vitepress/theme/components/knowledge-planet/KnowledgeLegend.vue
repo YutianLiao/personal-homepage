@@ -7,7 +7,7 @@ defineProps<{ pointCount: number }>();
     <span class="km-legend__eyebrow">Knowledge Planet</span>
 
     <div class="km-legend__scale" aria-label="熟悉度从 0 到 100 的视觉映射">
-      <p class="km-legend__count">{{ pointCount }}在轨知识点</p>
+      <p class="km-legend__count">{{ pointCount }} 个在轨知识点</p>
       <div class="km-legend__scale-track">
         <span class="km-legend__node km-legend__node--dim" />
         <span class="km-legend__beam" />
@@ -39,9 +39,9 @@ defineProps<{ pointCount: number }>();
 .km-legend__eyebrow {
   display: block;
   font-family: var(--site-sans);
-  font-size: 0.65rem;
+  font-size: 0.6875rem;
   font-weight: 600;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.11em;
   text-transform: uppercase;
   color: var(--site-accent-warm);
   margin-bottom: var(--space-2);
@@ -57,8 +57,8 @@ defineProps<{ pointCount: number }>();
   font-family: var(--site-sans);
   font-size: 0.82rem;
   font-weight: 500;
-  letter-spacing: 0.06em;
-  color: rgba(160, 185, 220, 0.62);
+  letter-spacing: 0.05em;
+  color: rgba(190, 212, 240, 0.85);
 }
 
 .km-legend__scale-track {
@@ -108,7 +108,7 @@ defineProps<{ pointCount: number }>();
   justify-content: space-between;
   margin-top: 0.25rem;
   font-family: var(--site-sans);
-  font-size: 0.65rem;
+  font-size: 0.6875rem;
   color: var(--site-text-muted);
 }
 
@@ -122,10 +122,10 @@ defineProps<{ pointCount: number }>();
   flex: 1;
   min-width: 0;
   text-align: center;
-  padding: 0.2rem 0.35rem;
+  padding: 0.22rem 0.35rem;
   font-family: var(--site-sans);
-  font-size: 0.65rem;
-  color: var(--site-text-muted);
+  font-size: 0.6875rem;
+  color: var(--site-text-secondary);
   border: 1px solid var(--km-border);
   border-radius: 999px;
   background: var(--km-surface-2);

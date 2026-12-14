@@ -4,7 +4,7 @@ Here are some interesting open problems.
 
 ## My Open Problems
 
-- Coming soon…
+- Coming soon...
 
 ## Useful Links
 

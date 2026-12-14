@@ -17,7 +17,7 @@ TL;DR: Research notes from a UK-China student collaboration on poverty, migratio
 
 ## Our Research
 
-![No-Poverty Group research poster](./assets/warwick-sjtu-challenge/no-poverty-group-2-01_orig.png)
+![No-Poverty Group research poster](./assets/warwick-sjtu-challenge/no-poverty-group-2-01_orig.webp)
 
 References:
 
@@ -78,27 +78,27 @@ What do I do if I have a technical or other problems? Please contact: globalchll
 
 ### Intercultural Core Training Session II - all students
 
-![Training session screenshot 1](./assets/warwick-sjtu-challenge/microsoftteams-image-1_orig.png)
+![Training session screenshot 1](./assets/warwick-sjtu-challenge/microsoftteams-image-1_orig.webp)
 
-![Training session screenshot 2](./assets/warwick-sjtu-challenge/microsoftteams-image-2_orig.png)
+![Training session screenshot 2](./assets/warwick-sjtu-challenge/microsoftteams-image-2_orig.webp)
 
-![Training session screenshot 3](./assets/warwick-sjtu-challenge/microsoftteams-image-3_orig.png)
+![Training session screenshot 3](./assets/warwick-sjtu-challenge/microsoftteams-image-3_orig.webp)
 
-![Training session screenshot 4](./assets/warwick-sjtu-challenge/microsoftteams-image-4_orig.png)
+![Training session screenshot 4](./assets/warwick-sjtu-challenge/microsoftteams-image-4_orig.webp)
 
-![Training session screenshot 5](./assets/warwick-sjtu-challenge/microsoftteams-image-5_orig.png)
+![Training session screenshot 5](./assets/warwick-sjtu-challenge/microsoftteams-image-5_orig.webp)
 
-![Training session screenshot 6](./assets/warwick-sjtu-challenge/microsoftteams-image-6_orig.png)
+![Training session screenshot 6](./assets/warwick-sjtu-challenge/microsoftteams-image-6_orig.webp)
 
-![Training session screenshot 7](./assets/warwick-sjtu-challenge/microsoftteams-image-7.png)
+![Training session screenshot 7](./assets/warwick-sjtu-challenge/microsoftteams-image-7.webp)
 
-![Training session screenshot 8](./assets/warwick-sjtu-challenge/microsoftteams-image-8.png)
+![Training session screenshot 8](./assets/warwick-sjtu-challenge/microsoftteams-image-8.webp)
 
-![Training session screenshot 9](./assets/warwick-sjtu-challenge/microsoftteams-image-9.png)
+![Training session screenshot 9](./assets/warwick-sjtu-challenge/microsoftteams-image-9.webp)
 
-![Training session screenshot 10](./assets/warwick-sjtu-challenge/microsoftteams-image-10.png)
+![Training session screenshot 10](./assets/warwick-sjtu-challenge/microsoftteams-image-10.webp)
 
-![Training session screenshot 11](./assets/warwick-sjtu-challenge/microsoftteams-image.png)
+![Training session screenshot 11](./assets/warwick-sjtu-challenge/microsoftteams-image.webp)
 
 ### Intercultural Core Training Session III - all students
 
@@ -147,13 +147,13 @@ Discussed more details of the project.
 
 ### Student-led Research Activity V
 
-![Average salary in Shanghai](./assets/warwick-sjtu-challenge/average-salary-in-shanghai-city.png)
+![Average salary in Shanghai](./assets/warwick-sjtu-challenge/average-salary-in-shanghai-city.webp)
 
-![Graduate salary vs housing price in Beijing](./assets/warwick-sjtu-challenge/average-student-salary-after-graduation-vs-average-housing-price-in-beijing-city.png)
+![Graduate salary vs housing price in Beijing](./assets/warwick-sjtu-challenge/average-student-salary-after-graduation-vs-average-housing-price-in-beijing-city.webp)
 
-![Graduate salary vs housing price in Shanghai](./assets/warwick-sjtu-challenge/average-student-salary-after-graduation-vs-average-housing-price-in-shanghai-city.png)
+![Graduate salary vs housing price in Shanghai](./assets/warwick-sjtu-challenge/average-student-salary-after-graduation-vs-average-housing-price-in-shanghai-city.webp)
 
-![Depression prevalence rate by age](./assets/warwick-sjtu-challenge/the-depression-prevalence-rate-of-all-age.png)
+![Depression prevalence rate by age](./assets/warwick-sjtu-challenge/the-depression-prevalence-rate-of-all-age.webp)
 
 I had done some data analysis (shown above).
 

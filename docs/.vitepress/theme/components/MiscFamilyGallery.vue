@@ -4,6 +4,8 @@
       <img
         :src="item.src"
         :alt="item.alt ?? `Family photo ${i + 1}`"
+        :width="item.width"
+        :height="item.height"
         loading="lazy"
         decoding="async"
       />
@@ -16,9 +18,9 @@ import { withBase } from "vitepress";
 
 /** Served from docs/public/images/ — paths must use withBase for GitHub Pages subpath deploy. */
 const items = [
-  { src: withBase("/images/family-1.jpg"), alt: "Family photo 1" },
-  { src: withBase("/images/family-2.jpg"), alt: "Family photo 2" },
-  { src: withBase("/images/family-3.jpg"), alt: "Family photo 3" }
+  { src: withBase("/images/family-1.webp"), alt: "Family photo 1", width: 545, height: 800 },
+  { src: withBase("/images/family-2.webp"), alt: "Family photo 2", width: 757, height: 800 },
+  { src: withBase("/images/family-3.webp"), alt: "Family photo 3", width: 369, height: 800 }
 ];
 </script>
 
@@ -54,6 +56,13 @@ const items = [
   aspect-ratio: 3 / 4;
   object-fit: cover;
   object-position: center top;
+}
+
+@media (max-width: 559px) {
+  .misc-family-row {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

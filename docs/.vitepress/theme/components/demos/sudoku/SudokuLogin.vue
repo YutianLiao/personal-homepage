@@ -3,7 +3,12 @@ import { ref } from "vue";
 import { useSudokuAuth } from "./composables/useSudokuAuth";
 
 const emit = defineEmits<{ success: [] }>();
-const { login } = useSudokuAuth();
+const { login, enterGuestMode } = useSudokuAuth();
+
+function startAsGuest() {
+  enterGuestMode();
+  emit("success");
+}
 
 const password = ref("");
 const error = ref(false);
@@ -38,7 +43,7 @@ async function submit() {
       <p class="sudoku-login__eyebrow">Sudoku Lab</p>
       <h2 id="sudoku-login-title" class="sudoku-login__title">Enter the grid</h2>
       <p class="sudoku-login__hint site-prose">
-        此 Demo 需要密码才能进入。对局开始后不可暂停；中途离开本局作废。
+        输入口令解锁个人记录，或直接以访客模式试玩。对局开始后不可暂停，中途离开本局作废。
       </p>
       <form class="sudoku-login__form" @submit.prevent="submit">
         <label class="sudoku-login__field">
@@ -62,6 +67,13 @@ async function submit() {
         </p>
         <button type="submit" class="sudoku-login__btn" :disabled="busy">
           {{ busy ? "…" : "Unlock" }}
+        </button>
+        <button
+          type="button"
+          class="sudoku-login__guest-btn"
+          @click="startAsGuest"
+        >
+          访客免密试玩 (Guest Mode)
         </button>
       </form>
     </section>

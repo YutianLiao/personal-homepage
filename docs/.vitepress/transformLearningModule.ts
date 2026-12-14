@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import type { PageData, Theme } from "vitepress";
+import type { PageData, SiteConfig } from "vitepress";
 import modulesRegistry from "./learning-modules.json";
 import { estimateReadingMinutes, formatReadingTime } from "./theme/utils/readingTime";
 
@@ -21,7 +21,7 @@ function moduleIdFromPath(rel: string): string | null {
 
 export async function transformLearningModulePageData(
   pageData: PageData,
-  ctx: { siteConfig: Theme.SiteConfig }
+  ctx: { siteConfig: SiteConfig }
 ) {
   const rel = pageData.relativePath.replace(/\\/g, "/");
   const moduleId = moduleIdFromPath(rel);
@@ -35,9 +35,6 @@ export async function transformLearningModulePageData(
     return;
   }
 
-  if (!pageData.frontmatter.layout) {
-    pageData.frontmatter.layout = "learning-module-doc";
-  }
   pageData.frontmatter.prev = false;
   pageData.frontmatter.next = false;
 
@@ -46,7 +43,7 @@ export async function transformLearningModulePageData(
     ? `${pageClass} learning-module-page`
     : "learning-module-page";
 
-  const lang = (pageData.frontmatter.lang as string | undefined) ?? ctx.siteConfig.lang ?? "zh-CN";
+  const lang = (pageData.frontmatter.lang as string | undefined) ?? "zh-CN";
   const srcDir = ctx.siteConfig.srcDir ?? path.join(process.cwd(), "docs");
   const body = readMarkdownBody(rel, srcDir);
   const minutes = estimateReadingMinutes(body);

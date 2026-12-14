@@ -26,28 +26,53 @@
             </div>
           </header>
           <div class="tokenizer-demo__controls">
-            <label class="tokenizer-demo__field tokenizer-demo__field--select">
-              <span class="tokenizer-demo__field-label">切分方式</span>
-              <div class="tokenizer-demo__select-wrap">
-                <select v-model="algorithmId" class="tokenizer-demo__select">
-                  <option v-for="mod in TOKENIZER_META" :key="mod.id" :value="mod.id">
-                    {{ mod.name }}
-                  </option>
-                </select>
+            <div class="tokenizer-demo__field tokenizer-demo__field--pills">
+              <span id="tokenizer-algo-label" class="tokenizer-demo__field-label">切分方式</span>
+              <div
+                class="tokenizer-demo__pills"
+                role="radiogroup"
+                aria-labelledby="tokenizer-algo-label"
+              >
+                <button
+                  v-for="mod in TOKENIZER_META"
+                  :key="mod.id"
+                  type="button"
+                  role="radio"
+                  class="tokenizer-demo__pill"
+                  :class="{ 'is-active': algorithmId === mod.id }"
+                  :aria-checked="algorithmId === mod.id"
+                  :disabled="vocabLoading"
+                  @click="algorithmId = mod.id"
+                >
+                  {{ mod.name }}
+                </button>
               </div>
-            </label>
-            <label
+            </div>
+            <div
               v-if="showBpeEncoding"
-              class="tokenizer-demo__field tokenizer-demo__field--select"
+              class="tokenizer-demo__field tokenizer-demo__field--pills"
             >
-              <span class="tokenizer-demo__field-label">词表</span>
-              <div class="tokenizer-demo__select-wrap">
-                <select v-model="bpeEncodingId" class="tokenizer-demo__select">
-                  <option value="cl100k_base">cl100k_base</option>
-                  <option value="o200k_base">o200k_base</option>
-                </select>
+              <span id="tokenizer-bpe-label" class="tokenizer-demo__field-label">词表</span>
+              <div
+                class="tokenizer-demo__pills"
+                role="radiogroup"
+                aria-labelledby="tokenizer-bpe-label"
+              >
+                <button
+                  v-for="enc in (['cl100k_base', 'o200k_base'] as const)"
+                  :key="enc"
+                  type="button"
+                  role="radio"
+                  class="tokenizer-demo__pill tokenizer-demo__pill--mono"
+                  :class="{ 'is-active': bpeEncodingId === enc }"
+                  :aria-checked="bpeEncodingId === enc"
+                  :disabled="vocabLoading"
+                  @click="bpeEncodingId = enc"
+                >
+                  {{ enc }}
+                </button>
               </div>
-            </label>
+            </div>
             <button
               type="button"
               class="tokenizer-demo__btn tokenizer-demo__btn--sample"
@@ -96,14 +121,16 @@
                 class="tokenizer-demo__chip"
                 :class="{
                   'tokenizer-demo__chip--partial': token.partialUtf8,
-                  'tokenizer-demo__chip--active': hoveredIndex === index,
-                  'tokenizer-demo__chip--dim': hoveredIndex !== null && hoveredIndex !== index
+                  'tokenizer-demo__chip--active': activeIndex === index,
+                  'tokenizer-demo__chip--dim': activeIndex !== null && activeIndex !== index
                 }"
                 :style="chipStyle(token.kind)"
                 role="listitem"
+                :aria-pressed="pinnedIndex === index"
                 :title="token.partialUtf8 ? `bytes: ${bytesLabel(token.bytes)}` : token.text || bytesLabel(token.bytes)"
                 @mouseenter="hoveredIndex = index"
                 @mouseleave="hoveredIndex = null"
+                @click="pinToken(index)"
               >
                 <span class="tokenizer-demo__chip-text">{{ tokenDisplay(token) }}</span>
                 <span v-if="token.id !== undefined" class="tokenizer-demo__chip-id">#{{ token.id }}</span>
@@ -151,7 +178,7 @@
 
         <div class="tokenizer-demo__table-wrap">
           <span class="tokenizer-demo__label">Token 详情</span>
-          <div class="tokenizer-demo__table-scroll">
+          <div ref="tableScrollRef" class="tokenizer-demo__table-scroll">
             <table class="tokenizer-demo__table">
               <thead>
                 <tr>
@@ -165,9 +192,11 @@
                 <tr
                   v-for="(token, index) in visibleTableRows"
                   :key="index"
-                  :class="{ 'is-active': hoveredIndex === index }"
+                  :data-token-row="index"
+                  :class="{ 'is-active': activeIndex === index }"
                   @mouseenter="hoveredIndex = index"
                   @mouseleave="hoveredIndex = null"
+                  @click="pinToken(index)"
                 >
                   <td>{{ index }}</td>
                   <td><code>{{ tokenDisplay(token) }}</code></td>
@@ -215,6 +244,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from "vue";
+import "./tokenizer/tokenizer.css";
 import type { BpeEncodingId, Token, TokenKind, TokenizerModule, VocabLoadProgress } from "./tokenizer/types";
 import {
   TOKENIZER_META,
@@ -245,8 +275,13 @@ const vocabLoadLabel = ref("");
 const vocabLoadProgress = ref(0);
 const error = ref("");
 const hoveredIndex = ref<number | null>(null);
+const pinnedIndex = ref<number | null>(null);
+const sampleCursor = ref(0);
+const tableScrollRef = ref<HTMLElement | null>(null);
 const ready = ref(false);
 const currentModule = ref<TokenizerModule | null>(null);
+
+const activeIndex = computed(() => hoveredIndex.value ?? pinnedIndex.value);
 
 let tokenizeRunId = 0;
 let debounceTimer: ReturnType<typeof setTimeout> | null = null;
@@ -350,8 +385,19 @@ function scheduleTokenize() {
 }
 
 function loadSample() {
-  const idx = Math.floor(Math.random() * SAMPLE_TEXTS.length);
-  inputText.value = SAMPLE_TEXTS[idx];
+  sampleCursor.value = (sampleCursor.value + 1) % SAMPLE_TEXTS.length;
+  inputText.value = SAMPLE_TEXTS[sampleCursor.value];
+  pinnedIndex.value = null;
+}
+
+function pinToken(index: number) {
+  pinnedIndex.value = pinnedIndex.value === index ? null : index;
+  if (pinnedIndex.value !== null && tableScrollRef.value) {
+    const row = tableScrollRef.value.querySelector<HTMLElement>(
+      `tr[data-token-row="${pinnedIndex.value}"]`
+    );
+    row?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
 }
 
 function chipStyle(kind: TokenKind) {

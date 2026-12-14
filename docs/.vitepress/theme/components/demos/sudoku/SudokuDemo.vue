@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from "vue";
 import { useRoute } from "vitepress";
+import "./sudoku.css";
 import type { BoardTheme, CompleteResult, DemoPhase, Difficulty } from "./types";
 import { useSudokuAuth } from "./composables/useSudokuAuth";
 import { useSudokuGame } from "./composables/useSudokuGame";
@@ -9,6 +10,7 @@ import { formatTime, useSudokuRecords } from "./composables/useSudokuRecords";
 import SudokuLogin from "./SudokuLogin.vue";
 import SudokuLobby from "./SudokuLobby.vue";
 import SudokuBoard from "./SudokuBoard.vue";
+import SudokuTimer from "./SudokuTimer.vue";
 import SudokuHallOfFame from "./SudokuHallOfFame.vue";
 import SudokuStats from "./SudokuStats.vue";
 import SudokuHistory from "./SudokuHistory.vue";
@@ -93,6 +95,9 @@ function openPanel(panel: ArenaPanel) {
 }
 
 const puzzleCount = computed(() => puzzles.index.value?.total ?? 0);
+const keyboardPaused = computed(
+  () => Boolean(activePanel.value || showAbandonConfirm.value || showFailModal.value)
+);
 
 onMounted(async () => {
   refreshAuth();
@@ -104,6 +109,7 @@ onMounted(async () => {
     statusMsg.value = "题库索引加载失败，请运行 npm run prepare:sudoku";
   }
   window.addEventListener("beforeunload", onBeforeUnload);
+  window.addEventListener("keydown", onDocumentKeydown);
 });
 
 watch(authenticated, (ok) => {
@@ -141,8 +147,24 @@ function onBeforeUnload() {
   if (isPlaying.value) game.reset();
 }
 
+function onDocumentKeydown(e: KeyboardEvent) {
+  if (e.key !== "Escape") return;
+  if (showAbandonConfirm.value) {
+    showAbandonConfirm.value = false;
+    return;
+  }
+  if (showFailModal.value) {
+    showFailModal.value = false;
+    return;
+  }
+  if (activePanel.value) {
+    activePanel.value = null;
+  }
+}
+
 onUnmounted(() => {
   window.removeEventListener("beforeunload", onBeforeUnload);
+  window.removeEventListener("keydown", onDocumentKeydown);
   game.reset();
 });
 
@@ -294,14 +316,11 @@ async function onImportData(file: File, mode: "replace" | "merge") {
     <header class="sudoku-arena__hud">
       <div class="sudoku-arena__brand">
         <h2 class="sudoku-arena__title site-page-title">Sudoku Lab</h2>
-        <span v-if="phase === 'playing'" class="sudoku-arena__timer">{{ formatTime(elapsedMs) }}</span>
-        <span
-          v-else-if="phase === 'completed' && completeResult"
-          class="sudoku-arena__timer sudoku-arena__timer--done"
-        >
-          {{ formatTime(completeResult.timeMs) }}
-        </span>
-        <span v-else class="sudoku-arena__timer sudoku-arena__timer--placeholder" aria-hidden="true">00:00.00</span>
+        <SudokuTimer
+          :started-at="startedAt"
+          :running="phase === 'playing'"
+          :final-ms="phase === 'completed' && completeResult ? completeResult.timeMs : null"
+        />
       </div>
       <nav class="sudoku-arena__nav" aria-label="数独导航">
         <button type="button" class="sudoku-arena__nav-btn" @click="openPanel('hof')">名人堂</button>
@@ -327,10 +346,10 @@ async function onImportData(file: File, mode: "replace" | "merge") {
           :selected-digit="selectedDigit"
           :note-mode="noteMode"
           :can-undo="canUndo"
-          :elapsed-ms="elapsedMs"
           :finished="finished"
           :failed="failed"
           :locked="locked"
+          :keyboard-paused="keyboardPaused"
           :celebrating="celebrating"
           :is-repeat="isRepeat"
           :theme="theme"
@@ -438,7 +457,7 @@ async function onImportData(file: File, mode: "replace" | "merge") {
             :storage-mode="storageMode"
             :linked-file-name="linkedFileName"
             :storage-message="storageMessage"
-            :supports-file-sync="supportsFileSync"
+            :supports-file-sync="supportsFileSync()"
             @bind-file="onBindFile"
             @bind-new="onBindNew"
             @unbind="onUnbind"

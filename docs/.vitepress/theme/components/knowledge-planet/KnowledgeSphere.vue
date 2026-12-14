@@ -21,6 +21,7 @@ const emit = defineEmits<{
 
 const canvasRef = ref<HTMLElement | null>(null);
 const hoveredId = ref<string | null>(null);
+const webglError = ref("");
 
 let ctx: ReturnType<typeof createScene> | null = null;
 let scheduler: ReturnType<typeof createRenderScheduler> | null = null;
@@ -28,6 +29,9 @@ let orbitGroup: ReturnType<typeof createOrbits> | null = null;
 let nodeGroup: ReturnType<typeof createNodes> | null = null;
 let edgeGroup: ReturnType<typeof createEdges> | null = null;
 let resizeObserver: ResizeObserver | null = null;
+let cachedSubtopicMap = new Map<string, Set<string>>();
+let focusRafId = 0;
+
 const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
 const pickTargets: THREE.Object3D[] = [];
@@ -36,10 +40,10 @@ function requestRender() {
   scheduler?.requestRender();
 }
 
-function subtopicMap(points: FlatKnowledgePoint[]) {
+function buildSubtopicMap(points: FlatKnowledgePoint[]) {
   const map = new Map<string, Set<string>>();
   for (const p of points) {
-    const set = map.get(p.l2Id) ?? new Set();
+    const set = map.get(p.l2Id) ?? new Set<string>();
     set.add(p.id);
     map.set(p.l2Id, set);
   }
@@ -55,6 +59,7 @@ function rebuildScene() {
   if (nodeGroup) ctx.scene.remove(nodeGroup.group);
   if (edgeGroup) ctx.scene.remove(edgeGroup.group);
 
+  cachedSubtopicMap = buildSubtopicMap(props.points);
   orbitGroup = createOrbits();
   nodeGroup = createNodes(props.points);
   edgeGroup = createEdges(props.points);
@@ -63,12 +68,13 @@ function rebuildScene() {
   ctx.scene.add(nodeGroup.group);
   pickTargets.length = 0;
   pickTargets.push(...nodeGroup.meshes.values());
-  applyHighlight();
+  applyNodeHighlight();
+  applyEdgeHighlight();
   requestRender();
 }
 
-function applyHighlight() {
-  if (!nodeGroup || !edgeGroup) return;
+function applyNodeHighlight() {
+  if (!nodeGroup) return;
   updateNodeHighlight(
     nodeGroup.meshes,
     props.highlightIds,
@@ -76,14 +82,84 @@ function applyHighlight() {
     props.selectedId,
     hoveredId.value
   );
+  requestRender();
+}
+
+function applyEdgeHighlight() {
+  if (!edgeGroup) return;
   updateEdgeHighlight(
     edgeGroup.group,
     props.highlightIds,
-    subtopicMap(props.points),
+    cachedSubtopicMap,
     props.hasQuery,
     props.selectedId
   );
   requestRender();
+}
+
+/** Smoothly orbit the camera around the origin to face the selected point. */
+function focusCameraOnPoint(pointId: string | null) {
+  if (!ctx || !pointId) return;
+  const targetPoint = props.points.find((p) => p.id === pointId);
+  if (!targetPoint) return;
+
+  if (focusRafId) {
+    cancelAnimationFrame(focusRafId);
+    focusRafId = 0;
+  }
+
+  const radius = ctx.camera.position.length() || 4.8;
+  const startDir = ctx.camera.position.clone().normalize();
+  const endDir = new THREE.Vector3(
+    targetPoint.position.x,
+    targetPoint.position.y,
+    targetPoint.position.z
+  ).normalize();
+
+  const reduceMotion =
+    typeof window !== "undefined" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  if (reduceMotion || startDir.distanceTo(endDir) < 0.02) {
+    ctx.camera.position.copy(endDir.multiplyScalar(radius));
+    ctx.camera.lookAt(0, 0, 0);
+    ctx.controls.update();
+    requestRender();
+    return;
+  }
+
+  const startTime = performance.now();
+  const duration = 520;
+  const qStart = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), startDir);
+  const qEnd = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), endDir);
+  const qCur = new THREE.Quaternion();
+  const vec = new THREE.Vector3();
+
+  const step = (now: number) => {
+    if (!ctx) return;
+    const rawT = Math.min(1, (now - startTime) / duration);
+    // Cubic ease-out
+    const t = 1 - Math.pow(1 - rawT, 3);
+    qCur.copy(qStart).slerp(qEnd, t);
+    vec.set(0, 0, 1).applyQuaternion(qCur).multiplyScalar(radius);
+    ctx.camera.position.copy(vec);
+    ctx.camera.lookAt(0, 0, 0);
+    ctx.controls.update();
+    requestRender();
+    if (rawT < 1) {
+      focusRafId = requestAnimationFrame(step);
+    } else {
+      focusRafId = 0;
+    }
+  };
+  focusRafId = requestAnimationFrame(step);
+}
+
+function cancelFocusAnimation() {
+  if (focusRafId) {
+    cancelAnimationFrame(focusRafId);
+    focusRafId = 0;
+  }
 }
 
 function pickPoint(clientX: number, clientY: number): FlatKnowledgePoint | null {
@@ -110,7 +186,7 @@ function onPointerMove(e: PointerEvent) {
   const next = hit?.id ?? null;
   if (next !== hoveredId.value) {
     hoveredId.value = next;
-    applyHighlight();
+    applyNodeHighlight();
   }
   ctx.renderer.domElement.style.cursor = hit ? "pointer" : "grab";
 }
@@ -119,6 +195,7 @@ let pointerDownX = 0;
 let pointerDownY = 0;
 
 function onPointerDown(e: PointerEvent) {
+  cancelFocusAnimation();
   pointerDownX = e.clientX;
   pointerDownY = e.clientY;
 }
@@ -136,37 +213,65 @@ function onPointerUp(e: PointerEvent) {
   }
 }
 
+function onContextLost(e: Event) {
+  e.preventDefault();
+  webglError.value = "WebGL 渲染上下文已断开，刷新页面即可恢复 3D 星球。";
+}
+
 watch(() => props.points, () => rebuildScene(), { deep: true });
+
+watch(
+  () => [props.hasQuery, props.selectedId, [...props.highlightIds].sort().join(",")] as const,
+  () => {
+    applyNodeHighlight();
+    applyEdgeHighlight();
+  }
+);
+
+watch(
+  () => props.selectedId,
+  (nextId) => {
+    if (nextId) focusCameraOnPoint(nextId);
+  }
+);
 
 onMounted(() => {
   if (!canvasRef.value) return;
-  ctx = createScene(canvasRef.value);
-  scheduler = createRenderScheduler(ctx);
-  rebuildScene();
+  try {
+    ctx = createScene(canvasRef.value);
+    scheduler = createRenderScheduler(ctx);
+    rebuildScene();
 
-  const el = ctx.renderer.domElement;
-  el.addEventListener("pointermove", onPointerMove);
-  el.addEventListener("pointerdown", onPointerDown);
-  el.addEventListener("pointerup", onPointerUp);
+    const el = ctx.renderer.domElement;
+    el.addEventListener("pointermove", onPointerMove);
+    el.addEventListener("pointerdown", onPointerDown);
+    el.addEventListener("pointerup", onPointerUp);
+    el.addEventListener("webglcontextlost", onContextLost);
 
-  resizeObserver = new ResizeObserver(([entry]) => {
-    const { width, height } = entry.contentRect;
-    if (width > 0 && height > 0) {
-      ctx?.resize(width, height);
-      requestRender();
-    }
-  });
-  resizeObserver.observe(canvasRef.value);
+    resizeObserver = new ResizeObserver(([entry]) => {
+      const { width, height } = entry.contentRect;
+      if (width > 0 && height > 0) {
+        ctx?.resize(width, height);
+        requestRender();
+      }
+    });
+    resizeObserver.observe(canvasRef.value);
+  } catch {
+    webglError.value = "当前浏览器环境不支持 WebGL，可通过左右栏浏览和搜索所有知识点。";
+  }
 });
 
 onUnmounted(() => {
+  cancelFocusAnimation();
   scheduler?.dispose();
   scheduler = null;
   resizeObserver?.disconnect();
   if (ctx) {
-    ctx.renderer.domElement.removeEventListener("pointermove", onPointerMove);
-    ctx.renderer.domElement.removeEventListener("pointerdown", onPointerDown);
-    ctx.renderer.domElement.removeEventListener("pointerup", onPointerUp);
+    const el = ctx.renderer.domElement;
+    el.removeEventListener("pointermove", onPointerMove);
+    el.removeEventListener("pointerdown", onPointerDown);
+    el.removeEventListener("pointerup", onPointerUp);
+    el.removeEventListener("webglcontextlost", onContextLost);
   }
   orbitGroup?.dispose();
   nodeGroup?.dispose();
@@ -174,17 +279,6 @@ onUnmounted(() => {
   ctx?.dispose();
   ctx = null;
 });
-
-watch(
-  () =>
-    [
-      props.hasQuery,
-      props.selectedId,
-      hoveredId.value,
-      [...props.highlightIds].sort().join(",")
-    ] as const,
-  () => applyHighlight()
-);
 </script>
 
 <template>
@@ -193,7 +287,11 @@ watch(
     class="knowledge-sphere"
     role="application"
     aria-label="3D 知识星球，拖拽旋转，点击知识点查看详情"
-  />
+  >
+    <p v-if="webglError" class="knowledge-sphere__fallback" role="status">
+      {{ webglError }}
+    </p>
+  </div>
 </template>
 
 <style scoped>
@@ -210,5 +308,18 @@ watch(
 .knowledge-sphere :deep(canvas) {
   display: block;
   outline: none;
+}
+
+.knowledge-sphere__fallback {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  text-align: center;
+  font-family: var(--site-sans);
+  font-size: var(--fs-sm);
+  color: var(--site-text-secondary);
 }
 </style>

@@ -29,40 +29,41 @@
   --site-surface: #ffffff;
   --site-text: var(--n-900);
   --site-text-secondary: var(--n-700);
-  --site-text-muted: var(--n-500);
+  /* WCAG AA+ (>6.4:1 on #faf8f4) for muted metadata, captions, and nav links */
+  --site-text-muted: #5e5853;
   --site-accent: var(--a-500);
   --site-accent-hover: var(--a-600);
   --site-accent-soft: var(--a-50);
   --site-secondary: var(--b-500);
   --site-secondary-soft: var(--b-50);
   --site-border: rgba(28, 25, 23, 0.09);
-  --site-border-strong: rgba(28, 25, 23, 0.16);
-  --site-rule: rgba(28, 25, 23, 0.45);
+  --site-border-strong: rgba(28, 25, 23, 0.17);
+  --site-rule: rgba(28, 25, 23, 0.42);
 
-  /* ── Fonts (Latin Source + CJK Noto) ── */
-  --site-serif: "Source Serif 4", "Noto Serif SC", "Songti SC", serif;
-  --site-sans: "Source Sans 3", "Noto Sans SC", "PingFang SC", system-ui, sans-serif;
-  --site-display-font: "Comic Sans MS", "Comic Sans", "Chalkboard SE", "Marker Felt", cursive;
-  --site-display-size: clamp(1.2rem, 2.35vw, 1.55rem);
+  /* ── Fonts (Self-hosted Latin Variable Source + CJK Noto / refined system fallbacks) ── */
+  --site-serif: "Source Serif 4 Variable", "Source Serif 4", "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
+  --site-sans: "Source Sans 3 Variable", "Source Sans 3", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+  --site-display-font: "Source Serif 4 Variable", "Source Serif 4", "Noto Serif SC", "Songti SC", Georgia, serif;
+  --site-display-size: clamp(1.9rem, 3.6vw, 2.5rem);
   --site-body-size: var(--fs-base);
-  --site-line-height: 1.72;
+  --site-line-height: 1.74;
   --site-measure: 68ch;
 
   /* ── Type scale (1.25 modular) ── */
-  --fs-xs: 0.72rem;
-  --fs-sm: 0.8125rem;
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.84rem;
   --fs-base: 1.0625rem;
   --fs-md: 1.15rem;
   --fs-lg: 1.35rem;
-  --fs-xl: 1.55rem;
+  --fs-xl: 1.52rem;
   --fs-2xl: 2rem;
-  --fs-3xl: clamp(2.15rem, 5vw, 2.85rem);
+  --fs-3xl: clamp(2.05rem, 4.2vw, 2.75rem);
 
   /* ── Headings ── */
-  --site-h1-size: clamp(1.85rem, 4vw, 2.35rem);
-  --site-h1-line-height: 1.2;
-  --site-h1-weight: 600;
-  --site-h2-size: clamp(1.35rem, 2.5vw, var(--fs-xl));
+  --site-h1-size: clamp(1.9rem, 3.6vw, 2.5rem);
+  --site-h1-line-height: 1.18;
+  --site-h1-weight: 500;
+  --site-h2-size: clamp(1.32rem, 2.2vw, var(--fs-xl));
   --site-h2-weight: 500;
   --site-h3-size: var(--fs-md);
   --site-h3-weight: 500;
@@ -87,12 +88,9 @@
   /* ── Layout ── */
   --site-content-max: var(--site-measure);
   --site-page-max: 72rem;
-  /* Below this width: horizontal scroll, no mobile reflow (desktop floor). */
-  --site-min-width: 1024px;
-  --site-gutter: clamp(1.75rem, 5.5vw, 3.75rem);
+  --site-gutter: clamp(1.25rem, 4.5vw, 3.25rem);
   --site-aside-rail: 12.25rem;
-  /* Invisible left-rail placeholder (matches former VPSidebar width) for On this page pages */
-  --site-sidebar-placeholder: 300px;
+  --site-aside-gap: clamp(2.5rem, 5vw, 6.5rem);
   --site-radius: 8px;
   --site-shadow-sm: 0 1px 3px rgba(28, 25, 23, 0.05);
   --site-shadow-md: 0 12px 40px rgba(28, 25, 23, 0.09);
@@ -116,13 +114,9 @@
   --site-panel-radius: var(--site-radius);
 
   /* ── Demo layout ── */
-  --demo-docs-col: minmax(0, 1.55fr);
-  --demo-stage-col: minmax(0, 0.88fr);
   --demo-panel-gap: var(--site-panel-gap);
   --demo-panel-padding: var(--site-panel-padding);
   --demo-panel-radius: var(--site-panel-radius);
-  /* 有 On this page 的页面：正文右缘 ↔ On this page 左边分割线 的间距（全局唯一旋钮） */
-  --site-aside-gap: 8.00rem;
   --demo-top-offset: 1.25rem;
   /* 非主页正文顶部与导航的统一间距（无 aside 的页面仍用；有 aside 时顶对齐靠文档流） */
   --site-doc-top: 1.25rem;
@@ -136,11 +130,6 @@
   --demo-doc-section-size: 0.9375rem;
   --demo-doc-body-size: 0.9375rem;
   --demo-doc-line-height: 1.68;
-
-  /* ── Sudoku Lab layout (3-column: hall | board | challenge) ── */
-  --sudoku-rail-col: minmax(0, 1fr);
-  --sudoku-board-col: minmax(0, 1.55fr);
-  --sudoku-info-col: minmax(0, 0.65fr);
 
   /* ── Token chip palette ── */
   --demo-token-color-0: var(--a-500);
@@ -163,6 +152,7 @@
   --vp-c-brand-2: var(--site-accent-hover);
   --vp-c-brand-3: var(--a-700);
   --vp-c-bg: var(--site-bg);
+  --vp-nav-screen-bg-color: var(--site-bg);
   --vp-c-bg-soft: var(--site-surface);
   --vp-c-bg-alt: var(--n-100);
   --vp-c-divider: var(--site-border);

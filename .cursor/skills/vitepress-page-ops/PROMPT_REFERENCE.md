@@ -138,7 +138,7 @@ Learning 改完跑 build:learning-modules；KP 数据用脚本。收尾更新 PA
 **场景：** 只维护知识点，不改三栏布局代码。
 
 ```text
-{SKILL} 参考 skill 里 Knowledge Planet 数据特例与 knowledge-planet/README.md：
+{SKILL} 参考 skill 里 Knowledge Planet 数据特例与 `docs/.vitepress/theme/components/knowledge-planet/README.md`：
 
 - 操作：{add / remove / redistribute / 仅 sync}
 - 参数：{l1 / l2 / title / id / familiarity…}
@@ -156,7 +156,7 @@ Learning 改完跑 build:learning-modules；KP 数据用脚本。收尾更新 PA
 {SKILL} 我需要你参考这个 skill，只处理通用布局 / 全站 chrome：
 
 - 目标：{例如 GitHub 左边分割线与 On this page 左边分割线在所有带大纲页面对齐}
-- 相关文件优先：tokens.css、custom.css、顶栏相关组件；不要顺手改各页 Markdown 正文
+- 相关文件优先：tokens.css、custom.css、styles/*.css、Layout.vue、顶栏相关组件；不要顺手改各页 Markdown 正文
 
 改完：
 1. PAGE_CHECKLIST「通用布局」改回 [ ] 并写待校对要点（不要把下面各页全部取消勾选）

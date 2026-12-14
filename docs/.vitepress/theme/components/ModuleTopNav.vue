@@ -1,33 +1,24 @@
 <script setup lang="ts">
-import { computed, onUnmounted, ref } from "vue";
+import { computed, onMounted, onUnmounted, ref, watch } from "vue";
 import { useRoute, useData, withBase } from "vitepress";
 import { getModuleTopNav, type ModuleTopNavItem } from "../../module-top-navs";
+import { normalizeRoutePath } from "../utils/route";
 
 const route = useRoute();
 const { site } = useData();
+const navRef = ref<HTMLElement | null>(null);
 const openPart = ref<string | null>(null);
+const pinnedPart = ref<string | null>(null);
 let closeTimer: ReturnType<typeof setTimeout> | null = null;
 
-const normalizedPath = computed(() => {
-  const base = site.value.base.replace(/\/$/, "");
-  let p = route.path.replace(/\/$/, "") || "/";
-  if (base && (p === base || p.startsWith(`${base}/`))) {
-    p = p.slice(base.length) || "/";
-  }
-  if (p.endsWith("/index.html")) {
-    p = p.replace(/\/index\.html$/, "") || "/";
-  }
-  return p.startsWith("/") ? p : `/${p}`;
-});
+const normalizedPath = computed(() =>
+  normalizeRoutePath(route.path, site.value.base)
+);
 
 const section = computed(() => getModuleTopNav(normalizedPath.value));
 
-function normalizeHref(href: string) {
-  return href.replace(/\/$/, "") || "/";
-}
-
 function isCurrent(href: string) {
-  return normalizeHref(normalizedPath.value) === normalizeHref(href);
+  return normalizedPath.value === normalizeRoutePath(href);
 }
 
 function isPartActive(item: Extract<ModuleTopNavItem, { type: "part" }>) {
@@ -38,6 +29,15 @@ function href(link: string) {
   return withBase(link);
 }
 
+function closeMenuNow() {
+  if (closeTimer) {
+    clearTimeout(closeTimer);
+    closeTimer = null;
+  }
+  openPart.value = null;
+  pinnedPart.value = null;
+}
+
 function openPartMenu(label: string) {
   if (closeTimer) {
     clearTimeout(closeTimer);
@@ -46,27 +46,61 @@ function openPartMenu(label: string) {
   openPart.value = label;
 }
 
-function scheduleClosePartMenu() {
+function togglePartMenu(label: string) {
+  if (closeTimer) {
+    clearTimeout(closeTimer);
+    closeTimer = null;
+  }
+  // If already pinned by a prior click, clicking again closes it.
+  // If only opened by hover (not pinned yet), clicking pins it open instead of snapping shut!
+  if (pinnedPart.value === label) {
+    closeMenuNow();
+  } else {
+    openPart.value = label;
+    pinnedPart.value = label;
+  }
+}
+
+function scheduleClosePartMenu(label: string) {
+  if (pinnedPart.value === label) return;
   if (closeTimer) clearTimeout(closeTimer);
   closeTimer = setTimeout(() => {
-    openPart.value = null;
+    if (pinnedPart.value !== label) openPart.value = null;
     closeTimer = null;
   }, 140);
 }
 
 function closeAfterFocus(event: FocusEvent) {
   const root = event.currentTarget as HTMLElement;
-  if (!root.contains(event.relatedTarget as Node | null)) openPart.value = null;
+  if (!root.contains(event.relatedTarget as Node | null)) closeMenuNow();
 }
+
+function onDocumentClick(event: MouseEvent) {
+  if (!openPart.value || !navRef.value) return;
+  if (!navRef.value.contains(event.target as Node)) closeMenuNow();
+}
+
+watch(
+  () => route.path,
+  () => {
+    closeMenuNow();
+  }
+);
+
+onMounted(() => {
+  document.addEventListener("click", onDocumentClick);
+});
 
 onUnmounted(() => {
   if (closeTimer) clearTimeout(closeTimer);
+  document.removeEventListener("click", onDocumentClick);
 });
 </script>
 
 <template>
   <nav
     v-if="section"
+    ref="navRef"
     class="module-top-nav"
     :aria-label="`${section.id} module navigation`"
   >
@@ -80,6 +114,7 @@ onUnmounted(() => {
           :class="{ 'module-top-nav__link--active': isCurrent(item.href) }"
           :href="href(item.href)"
           :aria-current="isCurrent(item.href) ? 'page' : undefined"
+          @click="closeMenuNow"
         >
           {{ item.label }}
         </a>
@@ -92,16 +127,17 @@ onUnmounted(() => {
             active: isPartActive(item)
           }"
           @mouseenter="openPartMenu(item.label)"
-          @mouseleave="scheduleClosePartMenu"
+          @mouseleave="scheduleClosePartMenu(item.label)"
           @focusin="openPartMenu(item.label)"
           @focusout="closeAfterFocus"
-          @keydown.esc="openPart = null"
+          @keydown.esc="closeMenuNow"
         >
           <button
             type="button"
             class="module-top-nav__trigger"
             :aria-expanded="openPart === item.label"
             :aria-haspopup="true"
+            @click="togglePartMenu(item.label)"
           >
             <span>{{ item.label }}</span>
             <span class="module-top-nav__caret" aria-hidden="true">▾</span>
@@ -114,6 +150,7 @@ onUnmounted(() => {
               :class="{ 'module-top-nav__item--active': isCurrent(child.href) }"
               :href="href(child.href)"
               :aria-current="isCurrent(child.href) ? 'page' : undefined"
+              @click="closeMenuNow"
             >
               {{ child.label }}
             </a>

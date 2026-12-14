@@ -1,13 +1,26 @@
 <script setup lang="ts">
+import { computed } from "vue";
+import { withBase } from "vitepress";
 import type { FlatKnowledgePoint } from "./types";
+import { isExternalHttpUrl } from "../../utils/route";
 
-defineProps<{
+const props = defineProps<{
   point: FlatKnowledgePoint;
 }>();
 
 const emit = defineEmits<{
   close: [];
 }>();
+
+const isExternal = computed(() =>
+  Boolean(props.point.url && isExternalHttpUrl(props.point.url))
+);
+
+const resolvedUrl = computed(() => {
+  const url = props.point.url?.trim();
+  if (!url) return "";
+  return isExternal.value ? url : withBase(url);
+});
 </script>
 
 <template>
@@ -26,8 +39,14 @@ const emit = defineEmits<{
         <span class="km-detail__bar" :style="{ width: `${point.familiarity}%` }" />
       </span>
     </div>
-    <p v-if="point.url" class="km-detail__link">
-      <a :href="point.url" target="_blank" rel="noopener noreferrer">查看笔记 →</a>
+    <p v-if="resolvedUrl" class="km-detail__link">
+      <a
+        :href="resolvedUrl"
+        :target="isExternal ? '_blank' : undefined"
+        :rel="isExternal ? 'noopener noreferrer' : undefined"
+      >
+        查看笔记 →
+      </a>
     </p>
   </div>
 </template>

@@ -7,25 +7,14 @@ import {
   getGallerySectionForPath,
   isGalleryAsidePath
 } from "../../gallery-sections";
-
-function normalizePath(path: string, base: string): string {
-  const b = base.replace(/\/$/, "");
-  let p = path.replace(/\/$/, "") || "/";
-  if (b && (p === b || p.startsWith(`${b}/`))) {
-    p = p.slice(b.length) || "/";
-  }
-  if (p.endsWith("/index.html")) {
-    p = p.replace(/\/index\.html$/, "") || "/";
-  }
-  return p.startsWith("/") ? p : `/${p}`;
-}
+import { normalizeRoutePath } from "../utils/route";
 
 export function useGallerySection() {
   const route = useRoute();
   const { site, frontmatter } = useData();
 
   const normalizedPath = computed(() =>
-    normalizePath(route.path, site.value.base)
+    normalizeRoutePath(route.path, site.value.base)
   );
 
   const section = computed(() => getGallerySectionForPath(normalizedPath.value));
@@ -37,4 +26,4 @@ export function useGallerySection() {
   return { normalizedPath, section, showGalleryAside, getGallerySection };
 }
 
-export { getGallerySection, gallerySections, getGallerySectionForPath, isGalleryAsidePath };
+export { getGallerySection, gallerySections, getGallerySectionForPath, isGalleryAsidePath, type GallerySection };

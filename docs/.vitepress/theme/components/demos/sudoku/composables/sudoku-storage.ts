@@ -120,9 +120,10 @@ export async function linkSyncFile(): Promise<{ ok: boolean; message: string }> 
     return { ok: false, message: "当前浏览器不支持文件同步，请使用 Chrome / Edge。" };
   }
   try {
-    const [handle] = await (window as Window & {
+    const pickerWindow = window as unknown as {
       showOpenFilePicker: (opts: object) => Promise<FileSystemFileHandle[]>;
-    }).showOpenFilePicker({
+    };
+    const [handle] = await pickerWindow.showOpenFilePicker({
       types: [
         {
           description: "Sudoku Lab 数据",
@@ -147,9 +148,10 @@ export async function createSyncFile(): Promise<{ ok: boolean; message: string }
     return { ok: false, message: "当前浏览器不支持文件同步，请使用 Chrome / Edge。" };
   }
   try {
-    const handle = await (window as Window & {
+    const pickerWindow = window as unknown as {
       showSaveFilePicker: (opts: object) => Promise<FileSystemFileHandle>;
-    }).showSaveFilePicker({
+    };
+    const handle = await pickerWindow.showSaveFilePicker({
       suggestedName: "sudoku-lab-data.json",
       types: [
         {
@@ -189,23 +191,19 @@ export function downloadBundle(bundle: SudokuPersistedBundle, filename = "sudoku
   URL.revokeObjectURL(url);
 }
 
-export async function importBundleFromFile(
-  file: File,
-  mode: "replace" | "merge"
-): Promise<SudokuPersistedBundle | null> {
+export async function parseBundleFromFile(file: File): Promise<SudokuPersistedBundle | null> {
   try {
     const text = await file.text();
-    const incoming = JSON.parse(text) as SudokuPersistedBundle;
-    if (incoming?.version !== 1) return null;
-    if (mode === "replace") return incoming;
-
-    const records = { ...incoming.records };
-    const historyIds = new Set(incoming.history.map((h) => h.id));
-    return {
-      version: 1,
-      records,
-      history: incoming.history,
-    };
+    const parsed = JSON.parse(text) as SudokuPersistedBundle;
+    if (
+      parsed?.version !== 1 ||
+      typeof parsed.records !== "object" ||
+      parsed.records === null ||
+      !Array.isArray(parsed.history)
+    ) {
+      return null;
+    }
+    return parsed;
   } catch {
     return null;
   }

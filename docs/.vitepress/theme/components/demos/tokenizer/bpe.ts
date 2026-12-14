@@ -53,8 +53,11 @@ export async function setBpeEncoding(
 }
 
 function tokenBytes(enc: Tiktoken, id: number): number[] {
-  if (typeof enc.decode_single_token_bytes === "function") {
-    return Array.from(enc.decode_single_token_bytes(id));
+  const withSingle = enc as Tiktoken & {
+    decode_single_token_bytes?: (token: number) => Uint8Array;
+  };
+  if (typeof withSingle.decode_single_token_bytes === "function") {
+    return Array.from(withSingle.decode_single_token_bytes(id));
   }
   const piece = enc.decode([id]);
   return Array.from(new TextEncoder().encode(piece));

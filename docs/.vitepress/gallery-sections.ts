@@ -1,3 +1,6 @@
+import learningModulesConfig from "./learning-modules.json";
+import { normalizeRoutePath, pathMatchesPrefix } from "./theme/utils/route";
+
 export type GalleryItem = {
   title: string;
   description: string;
@@ -44,7 +47,10 @@ export const gallerySections: GallerySection[] = [
     link: "/learning/",
     eyebrow: "Learning never exhausts the mind",
     introduction: "Long-form learning paths and self-contained notes, written to make difficult ideas reusable.",
-    activePrefixes: ["/learning/", "/hello-agent/", "/my-notes/"],
+    activePrefixes: [
+      "/learning/",
+      ...learningModulesConfig.modules.map((m) => m.route),
+    ],
     items: [
       {
         title: "Hello Agent",
@@ -88,15 +94,9 @@ export function getGallerySection(id: string): GallerySection | undefined {
   return gallerySections.find((section) => section.id === id);
 }
 
-function pathMatches(path: string, prefix: string): boolean {
-  const normalized = path.replace(/\/$/, "") || "/";
-  const base = prefix.replace(/\/$/, "") || "/";
-  return normalized === base || normalized.startsWith(`${base}/`);
-}
-
 export function getGallerySectionForPath(path: string): GallerySection | undefined {
   return gallerySections.find((section) =>
-    section.activePrefixes.some((prefix) => pathMatches(path, prefix))
+    section.activePrefixes.some((prefix) => pathMatchesPrefix(path, prefix))
   );
 }
 
@@ -106,9 +106,9 @@ export function getGallerySectionForPath(path: string): GallerySection | undefin
  * content subpages (learning articles, learning-archive) keep their own outline.
  */
 export function getGalleryOverviewSection(path: string): GallerySection | undefined {
-  const normalized = path.replace(/\/$/, "") || "/";
+  const normalized = normalizeRoutePath(path);
   return gallerySections.find(
-    (section) => (section.link.replace(/\/$/, "") || "/") === normalized
+    (section) => normalizeRoutePath(section.link) === normalized
   );
 }
 

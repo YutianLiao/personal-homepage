@@ -1,14 +1,17 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { useData, withBase } from "vitepress";
-import DefaultLayout from "vitepress/dist/client/theme-default/Layout.vue";
+import DefaultTheme from "vitepress/theme-without-fonts";
 import HomeMathPiece from "./components/HomeMathPiece.vue";
 import HomeVPHomeFeatures from "./components/HomeVPHomeFeatures.vue";
 import DocAsideScientistSketch from "./components/DocAsideScientistSketch.vue";
 import GalleryAsideOutline from "./components/GalleryAsideOutline.vue";
+import LearningModuleDocMeta from "./components/LearningModuleDocMeta.vue";
+import LearningModulePager from "./components/LearningModulePager.vue";
 import ModuleTopNav from "./components/ModuleTopNav.vue";
 import NavMissionVerse from "./components/NavMissionVerse.vue";
 
+const { Layout: DefaultLayout } = DefaultTheme;
 const { frontmatter } = useData();
 
 const isHome = computed(() => frontmatter.value.layout === "home");
@@ -31,7 +34,7 @@ function hideBroken(e: Event) {
 
 <template>
   <DefaultLayout>
-    <template #nav-bar-content-after>
+    <template #nav-bar-title-after>
       <NavMissionVerse />
     </template>
 
@@ -45,7 +48,11 @@ function hideBroken(e: Event) {
         </h1>
         <img
           class="vp-hero-flora vp-hero-rainbow"
-          :src="withBase('/decorative/hero-sketch/rainbow.png')"
+          :src="withBase('/decorative/hero-sketch/rainbow.webp')"
+          width="768"
+          height="512"
+          fetchpriority="high"
+          decoding="async"
           alt=""
           aria-hidden="true"
           draggable="false"
@@ -63,9 +70,6 @@ function hideBroken(e: Event) {
 
     <template v-if="isHome" #home-features-before>
       <div class="home-features-custom">
-        <div class="home-math-rail-continued" aria-hidden="true">
-          <HomeMathPiece name="geometry" />
-        </div>
         <HomeVPHomeFeatures />
       </div>
     </template>
@@ -74,12 +78,20 @@ function hideBroken(e: Event) {
       <ModuleTopNav />
     </template>
 
+    <template #aside-top>
+      <LearningModuleDocMeta />
+    </template>
+
     <template #aside-outline-before>
       <GalleryAsideOutline />
     </template>
 
     <template #aside-outline-after>
       <DocAsideScientistSketch />
+    </template>
+
+    <template #doc-after>
+      <LearningModulePager />
     </template>
   </DefaultLayout>
 </template>

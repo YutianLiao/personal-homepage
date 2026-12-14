@@ -5,7 +5,7 @@ import type { SudokuStorageMode } from "./composables/sudoku-storage";
 import { formatDurationHuman, formatStartTime } from "./composables/useSudokuRecords";
 
 const props = defineProps<{
-  entries: CompletionHistoryEntry[];
+  entries: readonly CompletionHistoryEntry[];
   storageMode: SudokuStorageMode;
   linkedFileName: string | null;
   storageMessage: string;

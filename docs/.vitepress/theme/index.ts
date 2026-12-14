@@ -1,39 +1,45 @@
 import { defineAsyncComponent } from "vue";
-import DefaultTheme from "vitepress/theme";
+import type { Theme } from "vitepress";
+import DefaultTheme from "vitepress/theme-without-fonts";
 import Layout from "./Layout.vue";
-import LearningModuleDoc from "./LearningModuleDoc.vue";
+import AsyncLoadingPlaceholder from "./components/AsyncLoadingPlaceholder.vue";
 import GalleryNavGroup from "./components/GalleryNavGroup.vue";
 import HomeMathPiece from "./components/HomeMathPiece.vue";
 import MiscFamilyGallery from "./components/MiscFamilyGallery.vue";
 import SectionGallery from "./components/SectionGallery.vue";
+import "katex/dist/katex.min.css";
 import "./custom.css";
 
-export default {
+function createAsyncDemo(loader: () => Promise<unknown>) {
+  return defineAsyncComponent({
+    loader: loader as () => Promise<{ default: never }>,
+    loadingComponent: AsyncLoadingPlaceholder,
+    delay: 140,
+    timeout: 15000
+  });
+}
+
+const theme: Theme = {
   extends: DefaultTheme,
   Layout,
   enhanceApp({ app }) {
-    app.component("learning-module-doc", LearningModuleDoc);
     app.component("GalleryNavGroup", GalleryNavGroup);
     app.component(
       "demo-tokenizer",
-      defineAsyncComponent(
-        () => import("./components/demos/DemoTokenizerLoader.vue")
-      )
+      createAsyncDemo(() => import("./components/demos/TokenizerDemo.vue"))
     );
     app.component(
       "demo-sudoku",
-      defineAsyncComponent(
-        () => import("./components/demos/DemoSudokuLoader.vue")
-      )
+      createAsyncDemo(() => import("./components/demos/sudoku/SudokuDemo.vue"))
     );
     app.component(
       "knowledge-planet",
-      defineAsyncComponent(
-        () => import("./components/knowledge-planet/KnowledgePlanetLoader.vue")
-      )
+      createAsyncDemo(() => import("./components/knowledge-planet/KnowledgePlanet.vue"))
     );
     app.component("HomeMathPiece", HomeMathPiece);
     app.component("MiscFamilyGallery", MiscFamilyGallery);
     app.component("SectionGallery", SectionGallery);
   }
 };
+
+export default theme;

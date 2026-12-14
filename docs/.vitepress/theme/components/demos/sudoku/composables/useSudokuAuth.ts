@@ -2,6 +2,7 @@ import { ref, readonly } from "vue";
 
 const AUTH_KEY = "sudoku-auth";
 const AUTH_TOKEN = "ok-v1";
+const GUEST_TOKEN = "guest-v1";
 
 /** SHA-256 of "Hello Sudoku" (UTF-8), hex lowercase — never store plaintext password */
 const PASSWORD_HASH =
@@ -17,7 +18,8 @@ async function sha256Hex(text: string): Promise<string> {
 
 function readSession(): boolean {
   try {
-    return sessionStorage.getItem(AUTH_KEY) === AUTH_TOKEN;
+    const val = sessionStorage.getItem(AUTH_KEY);
+    return val === AUTH_TOKEN || val === GUEST_TOKEN;
   } catch {
     return false;
   }
@@ -40,6 +42,15 @@ export function useSudokuAuth() {
     return true;
   }
 
+  function enterGuestMode() {
+    try {
+      sessionStorage.setItem(AUTH_KEY, GUEST_TOKEN);
+    } catch {
+      /* ignore */
+    }
+    authenticated.value = true;
+  }
+
   function logout() {
     try {
       sessionStorage.removeItem(AUTH_KEY);
@@ -56,6 +67,7 @@ export function useSudokuAuth() {
   return {
     authenticated: readonly(authenticated),
     login,
+    enterGuestMode,
     logout,
     refresh,
   };

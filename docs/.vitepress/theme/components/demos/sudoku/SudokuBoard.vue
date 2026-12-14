@@ -2,7 +2,6 @@
 import { computed, onMounted, onUnmounted } from "vue";
 import type { BoardTheme, PuzzleFull } from "./types";
 import type { CellValue, Digit, NotesGrid } from "./engine/sudoku-engine";
-import { formatTime } from "./composables/useSudokuRecords";
 import SudokuGrid from "./SudokuGrid.vue";
 import SudokuKeypad from "./SudokuKeypad.vue";
 
@@ -17,10 +16,10 @@ const props = defineProps<{
   selectedDigit: number;
   noteMode: boolean;
   canUndo: boolean;
-  elapsedMs: number;
   finished: boolean;
   failed: boolean;
   locked: boolean;
+  keyboardPaused?: boolean;
   celebrating: boolean;
   isRepeat: boolean;
   theme: BoardTheme;
@@ -53,7 +52,8 @@ function capitalize(s: string) {
 }
 
 function onKey(e: KeyboardEvent) {
-  if (props.locked) return;
+  if (props.locked || props.keyboardPaused) return;
+  if (document.querySelector(".VPLocalSearchBox")) return;
   const tag = (e.target as HTMLElement | null)?.tagName;
   if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
 
@@ -113,9 +113,6 @@ function toggleTheme() {
         <button type="button" class="sudoku-board__theme" @click="toggleTheme">
           {{ theme === "light" ? "Midnight" : "Light Ink" }}
         </button>
-        <time class="sudoku-board__timer" :datetime="`PT${Math.floor(elapsedMs / 1000)}S`">
-          {{ formatTime(elapsedMs) }}
-        </time>
         <button
           v-if="!locked"
           type="button"

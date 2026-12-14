@@ -1,92 +1,20 @@
-# 页面校对清单
+# 页面目视校对清单
 
-校对状态与待校对要点的**唯一事实源**。路由列表须与全站页面保持同步。
+本文件只记录**待人工/浏览器目视确认的视觉与交互要点**与 **Git 检查游标**。全站路由存在性、模块注册、内链、类型检查与资产完整性已交由 `npm run check`（`vue-tsc` + `node --test` + `verify-site.mjs`）自动门禁覆盖，不再在此手工维护全量路由花名册。
 
 ## Git 检查游标
 
-Agent / 人工扫 git、把改动写入下方「待校对」之后，把游标推进到当时的 `HEAD`。
-
 | 字段 | 值 |
 | --- | --- |
-| **已检查到 (commit)** | `c529bb8` |
-| **完整 hash** | `c529bb83f0aea70f11de33f71352b8ae638fab83` |
-| **该提交说明** | 接着修复UI Bug v10 + 审视最近全部改动 |
-| **检查日期** | 2026-07-25 |
+| **已检查到 (commit)** | `2c365c7`（含 2026-12-14 全架构重构工作区改动） |
+| **完整 hash** | `2c365c7903727438dd485495eb2a58434df7d3df` |
+| **检查日期** | 2026-12-14 |
 
-**下次应从这里看起：**
+## 待目视确认项（验完即清）
 
-```bash
-git log --oneline c529bb8..HEAD
-git diff c529bb8 --stat
-# 若有未提交改动，再看：
-git status -sb
-git diff --stat
-```
-
-把新改动对应的「待校对要点」写入下方（通用 →「通用布局」；单页 → 对应路由），再更新本表游标。
-
-## 怎么用
-
-- `[ ]` = 待校对；`[x]` = 已校对，勾选时写上日期，如 `（2026-07-25）`
-- **改了通用布局**（导航、On this page、tokens、`custom.css` 全站规则等）：只改「通用布局」一节——取消勾选并写要点；**不要**因此把下面各页全部改回 `[ ]`
-- **只改某页内容 / 该页专属样式**：只动对应路由——改回 `[ ]` 并写要点
-- **增删页面**：增删对应路由条目
-- 校对完毕：勾上并写日期；可清空已完成的「待校对」要点，或留一行极短归档
-
----
-
-## 通用布局
-
-跨页 chrome：顶栏、张载装饰、GitHub / On this page 分割线共线、aside 间距、sticky 导航、全站 tokens 与 `custom.css` 桌面策略等。
-
-- [ ] 顶栏与右栏共线 / 全站间距 （待校对）
-  - 待校对：近期 UI Bug 系列改了 sticky 导航、`--site-aside-gap` / `--site-doc-top`、GitHub 左侧分割线与 On this page `border-left` 对齐、`<1200px` 隐藏张载；请在带 On this page 的文档页与首页目视确认共线与间距
-
----
-
-## Home
-
-- [ ] `/`
-
-## Interest Journey
-
-- [ ] `/interest-journey/`
-- [ ] `/interest-journey/learning-archive`
-- [ ] `/interest-journey/knowledge-planet`
-  - 待校对：左右栏可折叠（`<1100px` 自动收起）+ `.km-page` 已恢复 `min-width: var(--site-min-width)`；窄窗横滑与折叠按钮可点性
-
-## Miscellaneous
-
-- [ ] `/miscellaneous`
-
-## Collections
-
-- [ ] `/collections/movies`
-- [ ] `/collections/open-problems`
-
-## CV
-
-- [ ] `/cv`
-
-## Blog
-
-- [ ] `/blog/`
-- [ ] `/blog/2026-05-hello-vitepress`
-- [ ] `/blog/2021-07-warwick-sjtu-challenge`
-
-## Learning
-
-- [ ] `/learning/`
-- [ ] `/hello-agent/`
-- [ ] `/hello-agent/01-math-foundations/01-neural-networks`
-- [ ] `/hello-agent/01-math-foundations/02-rnn`
-- [ ] `/hello-agent/01-math-foundations/03-lstm`
-- [ ] `/hello-agent/02-attention/01-seq2seq-tutorial`
-- [ ] `/my-notes/`
-- [ ] `/my-notes/01-cs336`
-
-## Demo
-
-- [ ] `/demos/`
-- [ ] `/demos/tokenizer/`
-- [ ] `/demos/sudoku/`
+- [x] **通用布局与排版美学**（2026-12-14，桌面 1440×900 + 手机 390×844 浏览器验收通过）：自托管 `Source Serif 4 Variable` / `Source Sans 3 Variable` 生效，`h1/h2` 阶梯清晰，张载四句（11px）SSR 直出，桌面顶栏 GitHub 分割线与 `On this page` 偏差 `0 px`，手机抽屉完全不透明且含三分区 Gallery 子链、全站零横向溢出
+- [x] **Home (`/`)**（2026-12-14）：`rainbow.webp`（49 KB）、右侧数学水印、Biography 弹窗（Focus Trap + Esc）、5 条完整 Timeline 均验收通过
+- [x] **Learning & 数学/流程图 (`/hello-agent/*`)**（2026-12-14）：构建期 KaTeX 公式（0 `.katex-error`）与 6 张学术风 Mermaid SVG 流程图、Alan Turing 素描、`ModuleTopNav` 悬停+点击锁定均验收通过
+- [x] **Knowledge Planet (`/interest-journey/knowledge-planet`)**（2026-12-14）：深空顶栏一体化、低负载渐变星云、3 条修正后的拉马努金/Eisenstein 公式、主题分布点击筛选、Top K 点击聚焦与详情浮层均验收通过
+- [x] **Demo — Tokenizer (`/demos/tokenizer/`)**（2026-12-14）：一键分段药丸按钮切换算法/词表、4 条轮换示例、点击芯片联动高亮表格、BPE 分词均验收通过
+- [x] **Demo — Sudoku (`/demos/sudoku/`)**（2026-12-14）：访客免密试玩入口、HUD 单计时器、放弃确认弹窗下 `Enter` 防误提交守卫均验收通过

@@ -14,11 +14,11 @@ description: >-
 
 ## 黄金法则(先记住)
 
-1. **文档是唯一事实源,先读再动手**:仓库根 `ARCHITECTURE.md`(目录结构、注册、命令)、`README.md`(索引)、`PAGE_CHECKLIST.md`(校对进度 / 待校对要点 / Git 游标)、`WRITING_CONVENTIONS.md`(文案规范)。本 skill 只是流程导航,细节以这些文档为准。
-2. **区分内容源 vs 构建产物**:凡是「构建同步 / 脚本生成」的目录一律**勿手改**,改它们的**源头**再重新生成。见下表「构建产物」列。
-3. **Gallery 导航要同步**:Interest Journey / Learning / Demo 的顶栏与照片总览统一读 `gallery-sections.ts`;新增或删除子页时同步该文件与 `docs/public/gallery/` 截图。Learning 的模块顶栏与 Prev/Next 由构建从模块注册表自动生成;Demo 无 sidebar,组件在 `theme/index.ts` 注册。
-4. **文案守规范**:正文用英文标点、`-` 列表符,细则见 `WRITING_CONVENTIONS.md`。
-5. **收尾必做**:构建验证 + 同步 `PAGE_CHECKLIST.md`(见下节) + 检查内链。见「收尾清单」。
+1. **顶层规则与文档是唯一事实源**:仓库根 `AGENTS.md`(硬约束入口)、`ARCHITECTURE.md`(目录结构、注册、命令)、`DESIGN.md`(视觉规范)、`WRITING_CONVENTIONS.md`(文案规范)、`PAGE_CHECKLIST.md`(本轮待目视项与 Git 游标)。本 skill 只是页面增删改流程导航。
+2. **区分内容源 vs 构建产物**:凡是「构建同步 / 脚本生成」的目录或 JSON(`docs/{module}/`、`docs/public/data/knowledge-planet.json`、`learning-sidebars.json`、`learning-manifests.json`)均已 `.gitignore` 且本地设为只读,一律**勿手改**,改源头即可(`npm run dev` 期间自动实时同步热更新)。
+3. **Gallery 与模块顶栏同步**:Interest Journey / Learning / Demo 的顶栏与照片总览统一读 `gallery-sections.ts`;新增或删除子页时同步该文件与 `docs/public/gallery/` 1280px 压缩 WebP 截图。Learning 模块顶栏与 Prev/Next 由 `learning-modules.json` 动态生成;Demo 通过 `theme/index.ts` 单层异步注册且专属 CSS 隔离在各自目录。
+4. **零客户端数学/Mermaid 冗余**:Markdown LaTeX 与 Mermaid 流程图均在构建期编译(`markdown/katexPlugin.ts` + `markdown/mermaidSvg.ts`),禁止在客户端组件引入 `katex` 或 `mermaid`,禁止把 `README.md` 放进 `docs/public/`。
+5. **收尾必做**:`npm run check`(含 `vue-tsc`、单元测试与 `verify-site.mjs`) + `npm run build` 验证 + 更新 `PAGE_CHECKLIST.md`。
 
 ## 第一步:判断页面类型
 
@@ -28,7 +28,7 @@ description: >-
 | --- | --- | --- | --- | --- |
 | Learning 文章 | `/hello-agent/*` | `learning/{module}/**/*.md` | `docs/{module}/` | `learning-modules.json`(模块级);顶栏/分页自动生成;Gallery 见 `gallery-sections.ts` |
 | My Notes 笔记 | `/my-notes/*` | `learning/my-notes/NN-topic.md` + `index.md` | `docs/my-notes/` | `learning-modules.json` 的 `flat: true`;顶栏/分页自动生成;模块 Gallery 见 `gallery-sections.ts` |
-| Demo | `/demos/*` | `demos/{id}/README.md` + `docs/demos/{id}/index.md` | — | `theme/index.ts` 异步注册组件;页面内嵌 `<demo-xxx/>`;标题 / Gallery 见 `gallery-sections.ts` |
+| Demo | `/demos/*` | `docs/.vitepress/theme/components/demos/` + `docs/demos/{id}/index.md` | — | `theme/index.ts` 单层异步注册组件;页面内嵌 `<demo-xxx/>`;标题 / Gallery 见 `gallery-sections.ts` |
 | Interest Journey | `/interest-journey/*` | `docs/interest-journey/*.md` | Knowledge Planet 数据:`docs/public/data/`(勿手改) | Gallery / 顶栏统一读 `gallery-sections.ts`;KP 数据走脚本 |
 | 分区 Gallery | `/interest-journey/`、`/learning/`、`/demos/` | 对应 `docs/**/index.md` + `gallery-sections.ts` + `docs/public/gallery/` | — | `GalleryNavGroup.vue` + `SectionGallery.vue` |
 | Collections | `/collections/*` | `docs/collections/*.md` | — | **无** nav/sidebar;经 `docs/miscellaneous.md` 内链进入;右栏画像见 `doc-aside-scientists.json` |
@@ -51,8 +51,8 @@ description: >-
 
 - **Learning 文章**:在 `learning/{module}/NN-slug/` 下加 `NN-标题.md`(frontmatter 里写 `title:`);新分部需建 `NN-slug/part.json`(`{"title": "分部名"}`)。→ `npm run build:learning-modules`。sidebar 与 Prev/Next 自动生成,无需碰 `config.ts`。
 - **My Notes 笔记**:在 `learning/my-notes/` 下加 `NN-topic.md`(一页是一篇完整笔记,frontmatter 写 `title:`)→ 在 `learning/my-notes/index.md` 增加 overview 链接 → `npm run build:learning-modules`。不要创建分部目录。
-- **新 Learning 模块**:`learning-modules.json` 注册 `{id,title,sourceDir,route}` → 建 `learning/{id}/index.md` 及分部 → 在 `gallery-sections.ts` 加模块卡片与截图 → 构建。
-- **Demo**:建 `demos/{id}/README.md` → 在 `theme/index.ts` 用 `defineAsyncComponent` 注册组件标签(如 `demo-xxx`)→ 建 `docs/demos/{id}/index.md`(`layout: page`、`pageClass: demo-page`、内嵌 `<demo-xxx/>`)→ 在 `gallery-sections.ts` 加卡片与截图。
+- **新 Learning 模块**:`learning-modules.json` 注册 `{id,title,sourceDir,route}`(水平顶栏 `module-top-navs.ts` 与 Learning 激活前缀会自动接入)→ 建 `learning/{id}/index.md` 及分部 → 在 `gallery-sections.ts` 的 `learning.items` 加模块卡片与截图 → 运行 `npm run check`。
+- **Demo**:在 `docs/.vitepress/theme/components/demos/{id}/` 实现组件与按需专属 CSS → 在 `theme/index.ts` 用 `createAsyncDemo` 注册组件标签 → 建 `docs/demos/{id}/index.md`(`layout: page`、`pageClass: demo-page`、`outline: false`、内嵌 `<demo-xxx/>`)→ 在 `gallery-sections.ts` 加卡片与 WebP 截图 → 更新 `theme/components/demos/README.md`。
 - **Interest Journey 页**:建 `docs/interest-journey/{slug}.md`(参考现有页设 `sidebar: false` 与 `pageClass`)→ 在 `gallery-sections.ts` 加卡片与截图。
 - **Collections 页**:建 `docs/collections/{slug}.md` → 在 `docs/miscellaneous.md` 加入口内链(**这是唯一入口**)→ 如需右栏科学家素描,在 `doc-aside-scientists.json` 补映射。
 - **Blog 文章**:建 `docs/blog/{YYYY-MM-slug}.md`(frontmatter 写 `title`/`date`)→ 在 `docs/blog/index.md` 按年份列表手动加链接(**唯一登记入口**,无 sidebar)。
@@ -72,7 +72,7 @@ description: >-
 
 ## Knowledge Planet 数据(特例)
 
-数据只改 `data/knowledge-planet.json`,**用脚本、勿手改 `docs/public/data/`**。详见 `knowledge-planet/README.md`。
+数据只改 `data/knowledge-planet.json`,**用脚本、勿手改 `docs/public/data/`**。详见 `docs/.vitepress/theme/components/knowledge-planet/README.md`。
 
 ```bash
 npm run kp:add -- --l1 <id> --l2 <id> --title "..." [--familiarity N]
@@ -97,7 +97,7 @@ npm run sync:knowledge-planet    # 仅同步 JSON → docs/public/data/
 
 | 改动类型 | 写哪里 | 怎么写 |
 | --- | --- | --- |
-| 通用布局 / 全站 chrome(`custom.css` 导航与 aside、`tokens.css` 布局变量、顶栏组件等) | **只写「通用布局」一节** | 该项改回 `[ ]`,追加「待校对」要点;**不要**把下面各页全部取消勾选 |
+| 通用布局 / 全站 chrome(`custom.css`、`styles/*.css`、`tokens.css`、`Layout.vue`、顶栏组件等) | **只写「通用布局」一节** | 该项改回 `[ ]`,追加「待校对」要点;**不要**把下面各页全部取消勾选 |
 | 单页内容或该页专属样式 / 文案 / Demo / KP 页内逻辑 | **对应路由**条目下 | 该路由改回 `[ ]`,写「待校对」要点 |
 | 增删页面 | 对应分区 | 增删路由条目;新页默认 `[ ]` |
 | 人工 / Agent 完成目视校对 | 对应项 | 勾成 `[x] … （YYYY-MM-DD）`;可清空已完成要点或留一行极短归档 |
@@ -117,8 +117,8 @@ npm run sync:knowledge-planet    # 仅同步 JSON → docs/public/data/
 - [ ] 手写导航项已增删(顶层单页 `config.ts` nav;Blog 文章 `docs/blog/index.md` 列表)
 - [ ] 内链完整:无指向已删页面的死链;新页有入口(尤其 Collections 经 miscellaneous)
 - [ ] PAGE_CHECKLIST.md:路由条目已增删;待校对要点已写入(通用→「通用布局」;单页→对应路由);若已扫完 git 则推进游标
-- [ ] 文案符合 WRITING_CONVENTIONS.md(英文标点、`-` 列表)
-- [ ] `npm run build` 通过(会自动跑 learning / knowledge-planet / sudoku 同步)
+- [ ] 文案与站内 `withBase()` 链接符合 WRITING_CONVENTIONS.md(中英文标点分层、`-` 列表)
+- [ ] `npm run check` 与 `npm run build` 均通过(会自动跑同步并校验注册、截图、肖像与全站内链)
 ```
 
 ## 何时更新文档与本 skill(自更新)
@@ -137,5 +137,5 @@ npm run sync:knowledge-planet    # 仅同步 JSON → docs/public/data/
 - 文档索引 / 快速开始:[`../../../README.md`](../../../README.md)
 - 校对清单 / Git 游标:[`../../../PAGE_CHECKLIST.md`](../../../PAGE_CHECKLIST.md)
 - 文案规范:[`../../../WRITING_CONVENTIONS.md`](../../../WRITING_CONVENTIONS.md)
-- Knowledge Planet:[`../../../knowledge-planet/README.md`](../../../knowledge-planet/README.md)
+- Knowledge Planet:[`../../../docs/.vitepress/theme/components/knowledge-planet/README.md`](../../../docs/.vitepress/theme/components/knowledge-planet/README.md)
 - 站点配置(nav/sidebar):[`../../../docs/.vitepress/config.ts`](../../../docs/.vitepress/config.ts)

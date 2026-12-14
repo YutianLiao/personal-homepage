@@ -23,6 +23,25 @@ function readRegistry() {
   return modules;
 }
 
+function setTreeMode(targetPath, fileMode, dirMode) {
+  if (!fs.existsSync(targetPath)) return;
+  const stat = fs.lstatSync(targetPath);
+  if (stat.isDirectory()) {
+    fs.chmodSync(targetPath, dirMode);
+    for (const entry of fs.readdirSync(targetPath)) {
+      setTreeMode(path.join(targetPath, entry), fileMode, dirMode);
+    }
+  } else if (stat.isFile()) {
+    fs.chmodSync(targetPath, fileMode);
+  }
+}
+
+function removeGeneratedDir(dirPath) {
+  if (!fs.existsSync(dirPath)) return;
+  setTreeMode(dirPath, 0o644, 0o755);
+  fs.rmSync(dirPath, { recursive: true, force: true });
+}
+
 function removeStaleModules(modules) {
   if (!fs.existsSync(sidebarsPath)) return;
 
@@ -35,7 +54,7 @@ function removeStaleModules(modules) {
     if (activeRoutes.has(route)) continue;
     const id = route.split("/").filter(Boolean)[0];
     if (!id) continue;
-    fs.rmSync(path.join(root, "docs", id), { recursive: true, force: true });
+    removeGeneratedDir(path.join(root, "docs", id));
     console.log(`${id}: removed stale generated module`);
   }
 }
@@ -71,8 +90,16 @@ function syncModule(module) {
   if (!fs.existsSync(sourceRoot)) {
     throw new Error(`Missing source folder: ${module.sourceDir}/`);
   }
-  fs.rmSync(destRoot, { recursive: true, force: true });
+  removeGeneratedDir(destRoot);
   fs.cpSync(sourceRoot, destRoot, { recursive: true });
+  // Mark generated files read-only locally to prevent accidental edits inside docs/{id}/
+  if (process.env.CI !== "true") {
+    try {
+      setTreeMode(destRoot, 0o444, 0o755);
+    } catch {
+      /* ignore filesystems without POSIX chmod */
+    }
+  }
   return destRoot;
 }
 

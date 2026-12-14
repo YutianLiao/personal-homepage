@@ -31,7 +31,6 @@ export function useSudokuGame() {
   const submitEmpty = ref<Set<number>>(new Set());
 
   const undo = new UndoStack(50);
-  let tickTimer: ReturnType<typeof setInterval> | null = null;
 
   const conflicts = computed(() => getAllConflictSet(values.value));
   const related = computed(() => {
@@ -43,29 +42,12 @@ export function useSudokuGame() {
   const locked = computed(() => finished.value || failed.value);
   const isPlaying = computed(() => !!puzzle.value && !finished.value && !failed.value);
 
-  function stopTick() {
-    if (tickTimer) {
-      clearInterval(tickTimer);
-      tickTimer = null;
-    }
-  }
-
-  function startTick() {
-    stopTick();
-    tickTimer = setInterval(() => {
-      if (startedAt.value !== null && !locked.value) {
-        elapsedMs.value = Date.now() - startedAt.value;
-      }
-    }, 50);
-  }
-
   function clearSubmitMarks() {
     submitWrong.value = new Set();
     submitEmpty.value = new Set();
   }
 
   function reset() {
-    stopTick();
     puzzle.value = null;
     given.value = [];
     values.value = [];
@@ -94,7 +76,6 @@ export function useSudokuGame() {
     isRepeat.value = repeat;
     startedAt.value = Date.now();
     elapsedMs.value = 0;
-    startTick();
   }
 
   function retrySamePuzzle() {
@@ -157,7 +138,6 @@ export function useSudokuGame() {
       if (startedAt.value !== null) {
         elapsedMs.value = Date.now() - startedAt.value;
       }
-      stopTick();
       celebrating.value = true;
       return "success";
     }
@@ -167,7 +147,6 @@ export function useSudokuGame() {
     if (startedAt.value !== null) {
       elapsedMs.value = Date.now() - startedAt.value;
     }
-    stopTick();
     return "fail";
   }
 

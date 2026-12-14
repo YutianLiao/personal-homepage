@@ -12,6 +12,10 @@
     "prepare:sudoku": "node scripts/prepare-sudoku-puzzles.mjs",
     "predev": "npm run build:learning-modules && npm run sync:knowledge-planet && npm run prepare:sudoku",
     "prebuild": "npm run build:learning-modules && npm run sync:knowledge-planet && npm run prepare:sudoku",
+    "typecheck": "vue-tsc --noEmit",
+    "test": "node --test scripts/tests/site-plugins.test.mjs",
+    "test:dist": "REQUIRE_DIST=1 node --test scripts/tests/dist-smoke.test.mjs",
+    "check": "npm run prebuild && npm run typecheck && npm run test && node scripts/verify-site.mjs",
     "dev": "vitepress dev docs",
     "build": "vitepress build docs",
     "build:pages": "GITHUB_REPOSITORY=YutianLiao/personal-homepage vitepress build docs",
@@ -19,16 +23,18 @@
     "preview:pages": "npm run build:pages && vitepress preview docs"
   },
   "devDependencies": {
-    "jsdom": "^29.1.1",
-    "markdown-it-mathjax3": "^4.3.2",
-    "mermaid": "^11.16.0",
-    "turndown": "^7.2.4",
+    "@fontsource-variable/source-sans-3": "^5.3.2",
+    "@fontsource-variable/source-serif-4": "^5.3.2",
+    "@types/katex": "^0.16.8",
+    "@types/node": "^26.6.12",
+    "@types/three": "^0.187.0",
+    "katex": "^0.17.0",
+    "typescript": "^6.0.3",
     "vitepress": "^1.6.3",
-    "vitepress-plugin-mermaid": "^2.0.17"
+    "vue-tsc": "^3.4.1"
   },
   "dependencies": {
     "js-tiktoken": "^1.0.21",
-    "katex": "^0.17.0",
     "three": "^0.185.1"
   }
 }

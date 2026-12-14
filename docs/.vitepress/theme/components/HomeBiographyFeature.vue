@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, watch, computed, nextTick, onBeforeUnmount } from "vue";
 import { useData } from "vitepress";
-import VPFeature from "vitepress/dist/client/theme-default/components/VPFeature.vue";
+import HomeFeatureItem from "./HomeFeatureItem.vue";
 
 /** Legacy: YAML `features[].Biography.details` unused when `bioExpanded` is set — preview comes from truncation. */
 const props = defineProps<{ details?: string }>();
@@ -17,11 +17,12 @@ function truncatePreview(text: string, max = PREVIEW_CHARS): string {
   const slice = t.slice(0, max);
   const cut = slice.lastIndexOf(" ");
   const core = cut > Math.floor(max * 0.55) ? slice.slice(0, cut) : slice;
-  return `${core.trimEnd()}…`;
+  return `${core.trimEnd()}...`;
 }
 
 const open = ref(false);
 const dialogRef = ref<HTMLElement | null>(null);
+const triggerRef = ref<HTMLElement | null>(null);
 
 /** Full biography: prefers `bioExpanded`, else legacy feature `details`. */
 const expandedBody = computed(() =>
@@ -40,34 +41,59 @@ function openIfContent() {
   open.value = true;
 }
 
-function onDocumentEscape(e: KeyboardEvent) {
-  if (e.key === "Escape" && open.value) close();
+function onDocumentKeydown(e: KeyboardEvent) {
+  if (!open.value) return;
+  if (e.key === "Escape") {
+    close();
+    return;
+  }
+  if (e.key !== "Tab" || !dialogRef.value) return;
+  const focusables = dialogRef.value.querySelectorAll<HTMLElement>(
+    'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+  );
+  if (focusables.length === 0) {
+    e.preventDefault();
+    dialogRef.value.focus();
+    return;
+  }
+  const first = focusables[0];
+  const last = focusables[focusables.length - 1];
+  if (e.shiftKey && (document.activeElement === first || document.activeElement === dialogRef.value)) {
+    e.preventDefault();
+    last.focus();
+  } else if (!e.shiftKey && document.activeElement === last) {
+    e.preventDefault();
+    first.focus();
+  }
 }
 
 watch(open, async (isOpen) => {
   if (typeof document === "undefined") return;
   if (isOpen) {
     document.documentElement.style.overflow = "hidden";
-    document.addEventListener("keydown", onDocumentEscape);
+    document.addEventListener("keydown", onDocumentKeydown);
     await nextTick();
     dialogRef.value?.focus();
   } else {
     document.documentElement.style.overflow = "";
-    document.removeEventListener("keydown", onDocumentEscape);
+    document.removeEventListener("keydown", onDocumentKeydown);
+    await nextTick();
+    triggerRef.value?.focus();
   }
 });
 
 onBeforeUnmount(() => {
   if (typeof document === "undefined") return;
   document.documentElement.style.overflow = "";
-  document.removeEventListener("keydown", onDocumentEscape);
+  document.removeEventListener("keydown", onDocumentKeydown);
 });
 </script>
 
 <template>
   <div class="home-bio-feature">
-    <!-- Single interactive surface: avoid nested aria roles inside VPFeature’s root div -->
+    <!-- Single interactive surface: avoid nested aria roles inside VPFeature's root div -->
     <div
+      ref="triggerRef"
       class="home-bio-feature__hit"
       role="button"
       tabindex="0"
@@ -78,7 +104,7 @@ onBeforeUnmount(() => {
       @keydown.enter.prevent="openIfContent"
       @keydown.space.prevent="openIfContent"
     >
-      <VPFeature title="Biography" :details="previewBody" />
+      <HomeFeatureItem title="Biography" :details="previewBody" />
     </div>
 
     <Teleport to="body">

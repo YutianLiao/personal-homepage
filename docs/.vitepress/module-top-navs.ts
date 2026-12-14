@@ -1,4 +1,6 @@
 import learningSidebars from "./learning-sidebars.json";
+import modulesRegistry from "./learning-modules.json";
+import { pathMatchesPrefix } from "./theme/utils/route";
 
 export type ModuleTopNavChild = {
   label: string;
@@ -16,6 +18,14 @@ export type ModuleTopNavSection = {
 };
 
 type SidebarLeaf = { text: string; link?: string; items?: SidebarLeaf[]; collapsed?: boolean };
+
+type LearningModuleConfig = {
+  id: string;
+  title: string;
+  sourceDir: string;
+  route: string;
+  flat?: boolean;
+};
 
 function fromSidebar(entries: SidebarLeaf[]): ModuleTopNavItem[] {
   return entries.map((entry) => {
@@ -36,39 +46,22 @@ function fromSidebar(entries: SidebarLeaf[]): ModuleTopNavItem[] {
   });
 }
 
-function pathMatches(path: string, prefix: string): boolean {
-  const normalized = path.replace(/\/$/, "") || "/";
-  const base = prefix.replace(/\/$/, "") || "/";
-  return normalized === base || normalized.startsWith(`${base}/`);
-}
+const sidebarMap = learningSidebars as Record<string, SidebarLeaf[]>;
+const registeredModules = modulesRegistry.modules as LearningModuleConfig[];
 
-const helloAgentSidebar = (learningSidebars as Record<string, SidebarLeaf[]>)["/hello-agent/"] ?? [];
-const myNotesSidebar = (learningSidebars as Record<string, SidebarLeaf[]>)["/my-notes/"] ?? [];
+export const moduleTopNavs: ModuleTopNavSection[] = registeredModules.map((mod) => {
+  const routeKey = mod.route.endsWith("/") ? mod.route : `${mod.route}/`;
+  const prefix = mod.route.replace(/\/$/, "") || `/${mod.id}`;
+  return {
+    id: mod.id,
+    match: (path: string) => pathMatchesPrefix(path, prefix),
+    items: fromSidebar(sidebarMap[routeKey] ?? [])
+  };
+});
 
-export const moduleTopNavs: ModuleTopNavSection[] = [
-  {
-    id: "hello-agent",
-    match: (path) => pathMatches(path, "/hello-agent"),
-    items: fromSidebar(helloAgentSidebar)
-  },
-  {
-    id: "my-notes",
-    match: (path) => pathMatches(path, "/my-notes"),
-    items: fromSidebar(myNotesSidebar)
-  }
-];
-
-/** Gallery 总览 / Interest Journey / Demo 无 ModuleTopNav；Learning 仅 Overview 除外。 */
+/** Gallery 总览 / Interest Journey / Demo 无 ModuleTopNav；由 learning-modules.json 自动驱动。 */
 export function getModuleTopNav(path: string): ModuleTopNavSection | null {
   const normalized = path.replace(/\/$/, "") || "/";
   if (normalized === "/learning") return null;
-
-  const isLearningModule =
-    pathMatches(path, "/hello-agent") || pathMatches(path, "/my-notes");
-  const isGalleryOnly =
-    pathMatches(path, "/interest-journey") || pathMatches(path, "/demos");
-
-  if (isGalleryOnly && !isLearningModule) return null;
-
   return moduleTopNavs.find((section) => section.match(path)) ?? null;
 }

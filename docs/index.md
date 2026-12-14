@@ -11,7 +11,7 @@ hero:
   actions:
     - theme: brand
       text: Interest Journey
-      link: /interest-journey/learning-archive
+      link: /interest-journey/
     - theme: alt
       text: Miscellaneous
       link: /miscellaneous
@@ -19,7 +19,7 @@ hero:
       text: CV
       link: /cv
 
-features:
+homeSections:
   - title: Biography
   - title: Areas of Interest
     details: AI, Combinatorial Optimization and Integer Programming, Operations Research and Operations Management, Combinatorics & Graph Theory, Theoretical Computer Science, Economic Theory, Probability Theory.
@@ -28,53 +28,45 @@ features:
 ---
 
 <section class="home-timeline-module" aria-labelledby="home-timeline-heading">
+<div class="home-timeline-inner">
   <HomeMathPiece name="mobius" />
   <div class="home-timeline-intro">
     <h2 id="home-timeline-heading" class="home-timeline-heading">Timeline</h2>
     <p class="home-timeline-sub">Milestones in life</p>
   </div>
-
-
-
   <div class="home-timeline-frame">
-    <div class="home-timeline-line" aria-hidden="true"></div>
     <ol class="home-timeline-list" role="list">
-      <li class="home-timeline-milestone" tabindex="0">
+      <li class="home-timeline-milestone">
         <div class="home-timeline-column">
-          <div class="home-timeline-caption">
-            <time datetime="2000">Born 2000</time>
-          </div>
-          <div class="home-timeline-marker" aria-hidden="true"></div>
+          <div class="home-timeline-caption"><time datetime="2000">Born 2000</time></div>
           <p id="timeline-desc-born" class="home-timeline-desc">Born in 2000.</p>
         </div>
       </li>
-      <li class="home-timeline-milestone" tabindex="0">
+      <li class="home-timeline-milestone">
         <div class="home-timeline-column">
-          <div class="home-timeline-caption">
-            <time datetime="2022-07-05">2022/07/05</time>
-          </div>
-          <div class="home-timeline-marker" aria-hidden="true"></div>
+          <div class="home-timeline-caption"><time datetime="2022-07-05">2022/07/05</time></div>
           <p id="timeline-desc-warwick" class="home-timeline-desc">Awarded the degree of Bachelor of Science (with Honours) in Mathematics from the University of Warwick.</p>
         </div>
       </li>
-      <li class="home-timeline-milestone" tabindex="0">
+      <li class="home-timeline-milestone">
         <div class="home-timeline-column">
-          <div class="home-timeline-caption">
-            <time datetime="2025-07-02">2025/07/02 &#8212; 2025/09/25</time>
-          </div>
-          <div class="home-timeline-marker" aria-hidden="true"></div>
+          <div class="home-timeline-caption"><time datetime="2025-07-02">2025/07/02 &#8212; 2025/09/25</time></div>
           <p id="timeline-desc-huawei" class="home-timeline-desc">Interned as an AI Engineer in the GTS department at Huawei.</p>
         </div>
       </li>
-      <li class="home-timeline-milestone" tabindex="0">
+      <li class="home-timeline-milestone">
         <div class="home-timeline-column">
-          <div class="home-timeline-caption">
-            <time datetime="2025-10-10">2025/10/10</time>
-          </div>
-          <div class="home-timeline-marker" aria-hidden="true"></div>
+          <div class="home-timeline-caption"><time datetime="2025-10-10">2025/10/10</time></div>
           <p id="timeline-desc-tum" class="home-timeline-desc">Awarded the degree of Master of Science in Mathematics from the Technical University of Munich.</p>
+        </div>
+      </li>
+      <li class="home-timeline-milestone">
+        <div class="home-timeline-column">
+          <div class="home-timeline-caption"><time datetime="2025">2025 &#8212; Present</time></div>
+          <p id="timeline-desc-huawei-ft" class="home-timeline-desc">AI Algorithm Engineer at Huawei ICT Business Group, Global Technical Services (GTS).</p>
         </div>
       </li>
     </ol>
   </div>
+</div>
 </section>

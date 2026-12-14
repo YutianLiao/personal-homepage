@@ -12,24 +12,30 @@ import type { FlatKnowledgePoint } from "./types";
 
 const { loading, error, points } = useKnowledgeData();
 const query = ref("");
+const activeTopicId = ref<string | null>(null);
 const selectedPoint = ref<FlatKnowledgePoint | null>(null);
 
-const hasQuery = computed(() => query.value.trim().length > 0);
+const hasFilter = computed(
+  () => query.value.trim().length > 0 || activeTopicId.value !== null
+);
 
-const highlightIds = computed(() => {
+const matchedPoints = computed(() => {
   const q = query.value.trim().toLowerCase();
-  if (!q) return new Set<string>();
-  const ids = points.value
-    .filter(
-      (p) =>
-        p.title.toLowerCase().includes(q) ||
-        p.id.toLowerCase().includes(q) ||
-        p.l2Title.toLowerCase().includes(q)
-    )
-    .map((p) => p.id);
-  return new Set(ids);
+  const topic = activeTopicId.value;
+  if (!q && !topic) return [];
+  return points.value.filter((p) => {
+    const matchTopic = !topic || p.l2Id === topic;
+    const matchQuery =
+      !q ||
+      p.title.toLowerCase().includes(q) ||
+      p.id.toLowerCase().includes(q) ||
+      p.l2Title.toLowerCase().includes(q) ||
+      p.l1Title.toLowerCase().includes(q);
+    return matchTopic && matchQuery;
+  });
 });
 
+const highlightIds = computed(() => new Set(matchedPoints.value.map((p) => p.id)));
 const pointCount = computed(() => points.value.length);
 const selectedId = computed(() => selectedPoint.value?.id ?? null);
 
@@ -37,10 +43,21 @@ function onSelect(point: FlatKnowledgePoint | null) {
   selectedPoint.value = point;
 }
 
-/* ── Collapsible side panels ──
- * Wide windows default to expanded; below the threshold both collapse.
- * Once the user toggles a side, that side respects their choice on later
- * resize (we only auto-flip sides the user has not touched). */
+function onToggleTopic(l2Id: string) {
+  activeTopicId.value = activeTopicId.value === l2Id ? null : l2Id;
+  if (activeTopicId.value) {
+    const first = points.value.find((p) => p.l2Id === activeTopicId.value);
+    if (first) selectedPoint.value = first;
+  }
+}
+
+function onFocusFirstMatch() {
+  if (matchedPoints.value.length > 0) {
+    selectedPoint.value = matchedPoints.value[0];
+  }
+}
+
+/* ── Collapsible side panels ── */
 const COLLAPSE_THRESHOLD = 1100;
 const leftCollapsed = ref(false);
 const rightCollapsed = ref(false);
@@ -63,13 +80,21 @@ function toggleRight() {
   userToggledRight.value = true;
 }
 
+function onKeydown(e: KeyboardEvent) {
+  if (e.key === "Escape" && selectedPoint.value) {
+    selectedPoint.value = null;
+  }
+}
+
 onMounted(() => {
   applyAuto();
   window.addEventListener("resize", applyAuto, { passive: true });
+  window.addEventListener("keydown", onKeydown);
 });
 
 onBeforeUnmount(() => {
   window.removeEventListener("resize", applyAuto);
+  window.removeEventListener("keydown", onKeydown);
 });
 </script>
 
@@ -99,17 +124,26 @@ onBeforeUnmount(() => {
         </button>
         <div class="km-panel-content">
           <KnowledgeLegend :point-count="pointCount" />
-          <KnowledgeSearch v-model="query" />
-          <KnowledgeLeftFill :points="points" />
+          <KnowledgeSearch
+            v-model="query"
+            :match-count="matchedPoints.length"
+            :has-filter="hasFilter"
+            @focus-first="onFocusFirstMatch"
+          />
+          <KnowledgeLeftFill
+            :points="points"
+            :active-topic-id="activeTopicId"
+            @toggle-topic="onToggleTopic"
+          />
         </div>
       </aside>
 
-      <main class="km-page__center">
+      <section class="km-page__center" aria-label="3D 知识星球舞台">
         <div class="km-page__center-stage">
           <KnowledgeSphere
             :points="points"
             :highlight-ids="highlightIds"
-            :has-query="hasQuery"
+            :has-query="hasFilter"
             :selected-id="selectedId"
             @select="onSelect"
           />
@@ -119,7 +153,7 @@ onBeforeUnmount(() => {
             @close="selectedPoint = null"
           />
         </div>
-      </main>
+      </section>
 
       <aside class="km-page__right">
         <button
@@ -132,7 +166,11 @@ onBeforeUnmount(() => {
           <span class="km-toggle__chevron" aria-hidden="true">{{ rightCollapsed ? "‹" : "›" }}</span>
         </button>
         <div class="km-panel-content">
-          <KnowledgeTopList :points="points" />
+          <KnowledgeTopList
+            :points="points"
+            :selected-id="selectedId"
+            @select="onSelect"
+          />
         </div>
       </aside>
     </template>
@@ -141,40 +179,38 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .km-page {
-  /* Astro UXDS / mission-dashboard inspired tokens */
-  --km-surface: rgba(12, 20, 38, 0.62);
-  --km-surface-2: rgba(16, 26, 48, 0.78);
-  --km-border: rgba(120, 150, 200, 0.18);
+  --km-surface: rgba(12, 20, 38, 0.68);
+  --km-surface-2: rgba(16, 26, 48, 0.84);
+  --km-border: rgba(120, 150, 200, 0.2);
   --km-glass-blur: blur(12px);
 
-  --site-text: #d8e4f2;
-  --site-text-secondary: rgba(190, 210, 235, 0.85);
-  --site-text-muted: rgba(130, 155, 190, 0.75);
+  --site-text: #dce8f6;
+  --site-text-secondary: rgba(198, 218, 242, 0.88);
+  --site-text-muted: rgba(148, 174, 210, 0.84);
   --site-accent: #7ec8ff;
   --site-accent-warm: #ffaa6e;
   --site-accent-cool: #b894ff;
-  --site-accent-soft: rgba(126, 200, 255, 0.12);
-  --site-accent-warm-soft: rgba(255, 170, 110, 0.1);
-  --site-accent-cool-soft: rgba(184, 148, 255, 0.1);
+  --site-accent-soft: rgba(126, 200, 255, 0.14);
+  --site-accent-warm-soft: rgba(255, 170, 110, 0.12);
+  --site-accent-cool-soft: rgba(184, 148, 255, 0.12);
   --site-secondary: #9ab4e0;
-  --site-secondary-soft: rgba(120, 160, 220, 0.1);
-  --site-border: rgba(100, 130, 180, 0.16);
-  --site-border-strong: rgba(140, 170, 220, 0.28);
+  --site-secondary-soft: rgba(120, 160, 220, 0.12);
+  --site-border: rgba(100, 130, 180, 0.18);
+  --site-border-strong: rgba(140, 170, 220, 0.3);
   --site-surface: var(--km-surface);
 
-  /* Side column widths — collapse to a thin rail holding the toggle. */
-  --km-left-col: 236px;
-  --km-right-col: 240px;
+  --km-left-col: 248px;
+  --km-right-col: 248px;
   --km-collapsed-rail: 2.25rem;
 
-  position: fixed;
-  inset: var(--vp-nav-height, 64px) 0 0 0;
+  position: relative;
   z-index: 1;
   display: grid;
-  grid-template-columns: var(--km-left-col) minmax(360px, 1fr) var(--km-right-col);
-  min-width: var(--site-min-width, 1024px);
-  overflow-x: auto;
-  overflow-y: hidden;
+  grid-template-columns: var(--km-left-col) minmax(0, 1fr) var(--km-right-col);
+  width: 100%;
+  height: calc(100dvh - var(--vp-nav-height, 64px));
+  min-height: 520px;
+  overflow: hidden;
   background: #03060e;
   transition: grid-template-columns 0.22s ease;
 }
@@ -196,11 +232,9 @@ onBeforeUnmount(() => {
   overflow: hidden;
 }
 
-/* 左右栏必须高于中心舞台：center-stage 向两侧溢出（inset 负值）会盖住
- * 左栏顶区（看起来「左栏更矮」）并挡住左栏折叠按钮；右栏在 DOM 更后所以原先仍可点。 */
 .km-page__left,
 .km-page__right {
-  z-index: 2;
+  z-index: 3;
 }
 
 .km-page__center {
@@ -215,8 +249,8 @@ onBeforeUnmount(() => {
   flex-direction: column;
   gap: var(--space-2);
   padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
-  border-right: 1px solid rgba(255, 160, 100, 0.12);
-  background: linear-gradient(90deg, rgba(24, 14, 28, 0.55) 0%, transparent 100%);
+  border-right: 1px solid rgba(255, 160, 100, 0.14);
+  background: linear-gradient(90deg, rgba(16, 12, 28, 0.72) 0%, rgba(8, 14, 28, 0.35) 100%);
 }
 
 .km-panel-content {
@@ -235,10 +269,9 @@ onBeforeUnmount(() => {
 
 .km-page__center-stage {
   position: absolute;
-  inset: 0 -5% 0 -3%;
+  inset: 0 -4% 0 -2%;
   z-index: 1;
   min-height: 0;
-  /* 溢出到侧栏的区域不抢点击，侧栏折叠按钮可点 */
   pointer-events: none;
 }
 
@@ -252,20 +285,14 @@ onBeforeUnmount(() => {
   height: 100%;
 }
 
-.km-page__center :deep(.knowledge-sphere) {
-  position: relative;
-  z-index: 1;
-}
-
 .km-page__right {
   display: flex;
   flex-direction: column;
   padding: var(--space-3) var(--space-4) var(--space-3) var(--space-3);
-  border-left: 1px solid rgba(160, 130, 255, 0.14);
-  background: linear-gradient(270deg, rgba(10, 14, 36, 0.55) 0%, transparent 100%);
+  border-left: 1px solid rgba(160, 130, 255, 0.16);
+  background: linear-gradient(270deg, rgba(10, 14, 36, 0.72) 0%, rgba(8, 14, 28, 0.35) 100%);
 }
 
-/* Collapsed: hide panel content, center the toggle in the rail. */
 .km-page.km-left-collapsed .km-page__left,
 .km-page.km-right-collapsed .km-page__right {
   padding: 0;
@@ -278,7 +305,41 @@ onBeforeUnmount(() => {
   display: none;
 }
 
-/* Toggle buttons — always visible, anchored to the inner edge of each panel. */
+/* On narrow viewports (< 900px), expanded side panels overlay the 3D stage instead of squishing it */
+@media (max-width: 899px) {
+  .km-page {
+    display: block;
+  }
+
+  .km-page__center {
+    position: absolute;
+    inset: 0;
+  }
+
+  .km-page__center-stage {
+    inset: 0;
+  }
+
+  .km-page__left,
+  .km-page__right {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: min(260px, 82vw);
+    background: rgba(6, 12, 26, 0.92);
+    backdrop-filter: blur(16px);
+  }
+
+  .km-page__left { left: 0; }
+  .km-page__right { right: 0; }
+
+  .km-page.km-left-collapsed .km-page__left,
+  .km-page.km-right-collapsed .km-page__right {
+    width: var(--km-collapsed-rail);
+    background: rgba(6, 12, 26, 0.48);
+  }
+}
+
 .km-toggle {
   position: absolute;
   top: 50%;
@@ -287,8 +348,8 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 1.5rem;
-  height: 1.5rem;
+  width: 1.6rem;
+  height: 1.6rem;
   border-radius: 999px;
   border: 1px solid var(--km-border);
   background: var(--km-surface-2);
@@ -304,15 +365,9 @@ onBeforeUnmount(() => {
   color: var(--site-accent);
 }
 
-.km-toggle--left {
-  right: 0.5rem;
-}
+.km-toggle--left { right: 0.45rem; }
+.km-toggle--right { left: 0.45rem; }
 
-.km-toggle--right {
-  left: 0.5rem;
-}
-
-/* Collapsed: center the toggle in the thin rail. */
 .km-page.km-left-collapsed .km-toggle--left {
   right: auto;
   left: 50%;
@@ -326,7 +381,7 @@ onBeforeUnmount(() => {
 }
 
 .km-toggle__chevron {
-  font-size: 0.9rem;
+  font-size: 0.95rem;
   line-height: 1;
 }
 

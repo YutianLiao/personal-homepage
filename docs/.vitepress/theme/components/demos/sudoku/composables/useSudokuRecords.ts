@@ -5,9 +5,9 @@ import {
   downloadBundle,
   getLinkedFileName,
   getStorageMode,
-  importBundleFromFile,
   linkSyncFile,
   mergeBundles,
+  parseBundleFromFile,
   readLinkedFileBundle,
   setStorageMode,
   supportsFileSync,
@@ -235,7 +235,7 @@ export function useSudokuRecords() {
   }
 
   async function importData(file: File, mode: "replace" | "merge") {
-    const incoming = await importBundleFromFile(file, mode);
+    const incoming = await parseBundleFromFile(file);
     if (!incoming) {
       storageMessage.value = "导入失败：文件格式无效。";
       return false;

@@ -1,0 +1,465 @@
+/* ── Home hero, features, timeline & right-rail math sketches ── */
+
+.VPHome.VPHome {
+  margin-bottom: 2.5rem;
+  position: relative;
+  --home-math-rail-w: clamp(140px, 18vw, 220px);
+}
+
+.VPHome .VPHero {
+  margin-top: 0;
+  padding: 1.75rem var(--site-gutter) 2rem;
+  overflow: visible;
+  box-sizing: border-box;
+}
+
+.VPHome .VPHero .container {
+  max-width: var(--site-page-max);
+  width: 100%;
+  padding: 0;
+  margin-inline: auto;
+  box-sizing: border-box;
+}
+
+.VPHome .VPHero .main {
+  position: relative;
+  max-width: 100%;
+  overflow: visible;
+}
+
+.VPHome .VPHero .vp-hero-copy {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  max-width: 40rem;
+}
+
+.VPHome .VPHero .vp-hero-with-mascot .text,
+.VPHome .VPHero .vp-hero-math-line {
+  font-family: var(--site-display-font);
+  font-size: var(--site-display-size);
+  line-height: 1.22;
+  font-weight: 500;
+  font-optical-sizing: auto;
+  margin-top: 0;
+  color: var(--site-text);
+  letter-spacing: -0.024em;
+}
+
+.VPHome .VPHero .vp-hero-flora {
+  display: block;
+  width: min(100%, 20rem);
+  height: auto;
+  margin: 0.35rem 0 0.15rem;
+  opacity: 0.86;
+  pointer-events: none;
+  user-select: none;
+}
+
+.VPHome .VPHero .vp-hero-rainbow {
+  width: min(100%, 21rem);
+  height: 6.4rem;
+  margin: 0.15rem 0 -0.65rem;
+  object-fit: cover;
+  object-position: center 56%;
+  opacity: 0.84;
+  filter: saturate(0.88) contrast(0.96);
+  mix-blend-mode: multiply;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+}
+
+.VPHome .VPHero .vp-hero-with-mascot .name {
+  display: none;
+}
+
+.VPHome .VPHero .vp-hero-tagline-comment {
+  margin-top: 0.65rem;
+  font-family: var(--site-serif);
+  font-size: 1.02rem;
+  line-height: 1.68;
+  font-style: italic;
+  font-synthesis: none;
+  color: var(--site-text-muted);
+  max-width: 38rem;
+}
+
+.VPHome .VPHero .vp-hero-math-euler {
+  margin: 1.35rem 0 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--site-border);
+  max-width: 12rem;
+}
+
+.VPHome .VPHero .vp-hero-math-formula {
+  font-family: var(--site-serif);
+  font-size: 0.94rem;
+  font-style: italic;
+  font-synthesis: none;
+  letter-spacing: 0.02em;
+  color: var(--site-text-muted);
+}
+
+.VPHome .VPHero .vp-hero-comment-pipe {
+  display: none;
+}
+
+.VPHome .VPHero .actions {
+  margin-top: 1.35rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.65rem;
+  position: relative;
+  z-index: 1;
+}
+
+.VPHome .VPHero .actions .action {
+  margin: 0;
+}
+
+.VPHome .VPHero .actions .VPButton,
+.VPHome .VPHero .actions .VPButton.brand,
+.VPHome .VPHero .actions .VPButton.alt {
+  border: none;
+  background: none;
+  padding: 0;
+  min-width: 0;
+  height: auto;
+  font-family: var(--site-sans);
+  font-size: 0.88rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--site-accent);
+  box-shadow: none;
+  border-radius: 0;
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.VPHome .VPHero .actions .VPButton:hover {
+  transform: none;
+  box-shadow: none;
+  background: none;
+  color: var(--site-accent-hover);
+  border-bottom-color: var(--site-accent);
+}
+
+.VPHome .VPHero .actions .action + .action .VPButton::before {
+  content: "/";
+  margin-right: 0.65rem;
+  color: var(--site-border-strong);
+  font-weight: 400;
+  pointer-events: none;
+}
+
+/* ── Home sections (single clean DOM copy driven by frontmatter.homeSections) ── */
+.VPHome .home-features-custom {
+  margin-top: 0.5rem;
+  padding: 1.5rem var(--site-gutter) 0;
+  box-sizing: border-box;
+  position: relative;
+  overflow: visible;
+}
+
+.VPHome .home-features-custom::before {
+  content: "";
+  display: block;
+  height: 1px;
+  max-width: var(--site-page-max);
+  margin: 0 auto 0.25rem;
+  background: var(--site-border);
+}
+
+.VPHome .home-features-custom .VPFeatures {
+  display: block;
+  padding: 0;
+}
+
+.VPHome .home-features-custom .container {
+  max-width: var(--site-page-max);
+  width: 100%;
+  margin: 0 auto;
+  padding: 0;
+}
+
+.VPHome .home-features-custom .items {
+  display: block;
+  margin: 0;
+}
+
+.VPHome .home-features-custom .item {
+  position: relative;
+  width: 100%;
+  padding: 1.35rem 0;
+  border-bottom: 1px solid var(--site-border);
+}
+
+.VPHome .home-features-custom .item:last-child {
+  border-bottom: none;
+}
+
+.VPHome .VPFeature {
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+  border-radius: 0;
+}
+
+.VPHome .VPFeature .box {
+  padding: 0;
+}
+
+.VPHome .VPFeature .title {
+  font-family: var(--site-sans);
+  font-size: var(--site-label-size);
+  font-weight: 600;
+  font-style: normal;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--site-text-muted);
+  margin: 0 0 0.55rem;
+}
+
+.VPHome .VPFeature .title::after {
+  content: "";
+  display: block;
+  width: 1.75rem;
+  height: 2px;
+  margin-top: 0.45rem;
+  background: var(--site-accent);
+}
+
+.VPHome .VPFeature .details {
+  font-family: var(--site-serif);
+  font-size: var(--site-body-size);
+  line-height: var(--site-line-height);
+  color: var(--site-text);
+  max-width: 40rem;
+  margin: 0;
+}
+
+.home-bio-feature__hit .VPFeature .details::after {
+  content: " Read more →";
+  font-family: var(--site-sans);
+  font-size: 0.88em;
+  font-style: normal;
+  font-weight: 500;
+  color: var(--site-accent);
+}
+
+.home-bio-feature__hit {
+  cursor: pointer;
+  border-radius: var(--site-radius);
+  padding: 0.25rem 0.4rem;
+  margin: -0.25rem -0.4rem;
+  transition: background 0.15s ease;
+}
+
+.home-bio-feature__hit:hover {
+  background: var(--site-accent-soft);
+}
+
+.home-bio-feature__hit:focus-visible {
+  outline: 2px solid var(--site-accent);
+  outline-offset: 3px;
+}
+
+/* ── Home timeline ── */
+.VPHome .home-timeline-module {
+  padding: 1.75rem var(--site-gutter) 0;
+  margin: 0 auto 2rem;
+  box-sizing: border-box;
+  position: relative;
+  overflow: visible;
+}
+
+.VPHome .home-timeline-inner {
+  max-width: var(--site-page-max);
+  width: 100%;
+  margin: 0 auto;
+  padding-top: 1.75rem;
+  border-top: 1px solid var(--site-border);
+  position: relative;
+}
+
+.VPHome .home-timeline-intro {
+  position: relative;
+}
+
+.VPHome .home-timeline-heading {
+  font-family: var(--site-sans);
+  font-size: var(--site-label-size);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-style: normal;
+  color: var(--site-text-muted);
+  margin: 0 0 0.2rem;
+}
+
+.VPHome .home-timeline-heading::after {
+  content: "";
+  display: block;
+  width: 1.75rem;
+  height: 2px;
+  margin-top: 0.45rem;
+  background: var(--site-accent);
+}
+
+.VPHome .home-timeline-sub {
+  font-family: var(--site-serif);
+  font-size: 1rem;
+  font-style: italic;
+  font-synthesis: none;
+  color: var(--site-text-muted);
+  margin: 0 0 1.1rem;
+}
+
+.VPHome .home-timeline-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.VPHome .home-timeline-milestone {
+  padding: 0;
+  border-bottom: 1px solid var(--site-border);
+  transition: background 0.15s ease;
+}
+
+.VPHome .home-timeline-milestone:last-child {
+  border-bottom: none;
+}
+
+.VPHome .home-timeline-milestone:hover {
+  background: color-mix(in srgb, var(--site-accent-soft) 55%, transparent);
+}
+
+.VPHome .home-timeline-column {
+  display: grid;
+  grid-template-columns: 11.5rem minmax(0, 1fr);
+  gap: 0.5rem 1.5rem;
+  align-items: baseline;
+  padding: 0.85rem 0.5rem;
+}
+
+.VPHome .home-timeline-milestone time {
+  font-family: var(--site-sans);
+  font-size: 0.84rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  color: var(--site-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.VPHome .home-timeline-desc {
+  font-family: var(--site-serif);
+  font-size: var(--site-body-size);
+  line-height: var(--site-line-height);
+  color: var(--site-text);
+  margin: 0;
+}
+
+/* ── Home math decor: pure-CSS right rail (zero JS measurement / zero hydration jump) ── */
+.home-math-piece {
+  position: absolute;
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
+}
+
+.home-math-piece__art {
+  width: 100%;
+  height: 100%;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+}
+
+/* 数独 — Hero 右上 */
+.hero-math-decor {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 0;
+  width: var(--home-math-rail-w);
+  pointer-events: none;
+}
+
+.hero-math-decor .home-math-piece--sudoku {
+  position: relative;
+  width: 100%;
+  height: min(220px, 28vw);
+}
+
+.hero-math-decor .home-math-piece--sudoku .home-math-piece__art {
+  opacity: 0.84;
+  -webkit-mask-image: radial-gradient(ellipse 90% 90% at 50% 50%, #000 52%, transparent 100%);
+  mask-image: radial-gradient(ellipse 90% 90% at 50% 50%, #000 52%, transparent 100%);
+}
+
+/* 几何 — 精确锚定在 Biography 底部分割线右侧（纯 CSS，0 JS 跳动） */
+.home-features-custom .item--bio .home-math-piece--geometry {
+  right: 0;
+  bottom: calc(min(168px, 21vw) / -2);
+  width: var(--home-math-rail-w);
+  height: min(168px, 21vw);
+}
+
+.home-features-custom .item--bio .home-math-piece--geometry .home-math-piece__art {
+  opacity: 0.8;
+  filter: contrast(1.1);
+  -webkit-mask-image: radial-gradient(ellipse 92% 92% at 55% 45%, #000 54%, transparent 100%);
+  mask-image: radial-gradient(ellipse 92% 92% at 55% 45%, #000 54%, transparent 100%);
+}
+
+/* 莫比乌斯 — Timeline 右侧同列，深黑线稿 */
+.home-timeline-inner .home-math-piece--mobius {
+  right: 0;
+  top: 0.5rem;
+  width: var(--home-math-rail-w);
+  height: min(200px, 27vw);
+  z-index: 0;
+}
+
+.home-timeline-inner .home-math-piece--mobius .home-math-piece__art {
+  opacity: 1;
+  filter: contrast(1.45) brightness(0.92);
+  -webkit-mask-image: radial-gradient(ellipse 98% 98% at 50% 50%, #000 88%, transparent 100%);
+  mask-image: radial-gradient(ellipse 98% 98% at 50% 50%, #000 88%, transparent 100%);
+}
+
+.VPHome .home-timeline-intro,
+.VPHome .home-timeline-frame,
+.VPHome .VPHero .heading,
+.VPHome .VPHero .tagline,
+.VPHome .VPHero .vp-hero-math-euler,
+.VPHome .VPHero .actions,
+.VPHome .home-features-custom .VPFeatures {
+  position: relative;
+  z-index: 1;
+}
+
+/* ── Tablet & Mobile responsive refinements ── */
+@media (max-width: 959px) {
+  .hero-math-decor,
+  .home-features-custom .item--bio .home-math-piece--geometry,
+  .home-timeline-inner .home-math-piece--mobius {
+    display: none;
+  }
+}
+
+@media (max-width: 639px) {
+  .VPHome .VPHero {
+    padding-top: 1.25rem;
+    padding-bottom: 1.5rem;
+  }
+
+  .VPHome .home-timeline-column {
+    grid-template-columns: 1fr;
+    gap: 0.25rem;
+    padding: 0.8rem 0.25rem;
+  }
+}

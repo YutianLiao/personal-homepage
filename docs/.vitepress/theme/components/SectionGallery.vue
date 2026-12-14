@@ -27,8 +27,10 @@ const section = computed(() => getGallerySection(props.sectionId));
           <div class="section-gallery__image-wrap">
             <img
               :src="withBase(item.cover)"
-              :alt="`${item.title} 页面预览`"
-              loading="lazy"
+              :alt="`${item.title} preview`"
+              width="1280"
+              height="720"
+              :loading="index < 2 ? 'eager' : 'lazy'"
               decoding="async"
             />
             <span class="section-gallery__index" aria-hidden="true">

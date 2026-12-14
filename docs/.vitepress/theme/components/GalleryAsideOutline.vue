@@ -2,15 +2,12 @@
 import { computed } from "vue";
 import { withBase } from "vitepress";
 import { useGallerySection } from "../composables/useGallerySection";
+import { normalizeRoutePath } from "../utils/route";
 
 const { normalizedPath, section, showGalleryAside } = useGallerySection();
 
-function normalizeHref(href: string) {
-  return href.replace(/\/$/, "") || "/";
-}
-
 function isCurrent(href: string) {
-  return normalizeHref(normalizedPath.value) === normalizeHref(href);
+  return normalizedPath.value === normalizeRoutePath(href);
 }
 
 const links = computed(() => {

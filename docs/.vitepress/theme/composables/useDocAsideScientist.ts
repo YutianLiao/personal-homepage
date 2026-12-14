@@ -1,8 +1,8 @@
-import { computed, ref, watch } from "vue";
+import { computed, nextTick, onMounted, ref, watch } from "vue";
 import { onContentUpdated, useData, useRoute } from "vitepress";
-import { getHeaders } from "vitepress/dist/client/theme-default/composables/outline.js";
 import registry from "../../doc-aside-scientists.json";
 import { isGalleryAsidePath } from "../../gallery-sections";
+import { normalizeRoutePath, pathMatchesPrefix } from "../utils/route";
 
 export type DocAsideScientist = {
   id: string;
@@ -18,49 +18,71 @@ const sections = ([...registry.sections] as SectionEntry[]).sort(
   (a, b) => b.prefix.length - a.prefix.length
 );
 
-function normalizeDocPath(routePath: string, baseRaw: string): string {
-  const base = baseRaw.replace(/\/$/, "");
-  let p = routePath.replace(/\/$/, "") || "/";
-  if (base && (p === base || p.startsWith(`${base}/`))) {
-    p = p.slice(base.length) || "/";
-  }
-  if (p.endsWith("/index.html")) {
-    p = p.replace(/\/index\.html$/, "") || "/";
-  }
-  return p.startsWith("/") ? p : `/${p}`;
-}
-
 function resolveSectionScientistId(path: string): string | null {
   for (const { prefix, scientist } of sections) {
-    if (path === prefix || path.startsWith(`${prefix}/`)) {
+    if (pathMatchesPrefix(path, prefix)) {
       return scientist;
     }
   }
   return null;
 }
 
+function resolveOutlineRange(outline: unknown): [number, number] | null {
+  if (outline === false) return null;
+  const rawLevel =
+    typeof outline === "object" && outline !== null && "level" in outline
+      ? (outline as { level?: unknown }).level
+      : outline;
+  if (rawLevel === false) return null;
+  if (rawLevel === "deep") return [2, 6];
+  if (typeof rawLevel === "number") return [rawLevel, rawLevel];
+  if (
+    Array.isArray(rawLevel) &&
+    rawLevel.length === 2 &&
+    typeof rawLevel[0] === "number" &&
+    typeof rawLevel[1] === "number"
+  ) {
+    return [rawLevel[0], rawLevel[1]];
+  }
+  return [2, 3];
+}
+
 function countOutlineHeaders(outline: unknown): number {
   if (typeof document === "undefined") return 0;
-  try {
-    return getHeaders(outline).length;
-  } catch {
-    return 0;
+  const range = resolveOutlineRange(outline);
+  if (!range) return 0;
+  const [minLevel, maxLevel] = range;
+  const headings = document.querySelectorAll<HTMLHeadingElement>(
+    ".VPDoc .vp-doc :where(h1, h2, h3, h4, h5, h6)[id]"
+  );
+  let count = 0;
+  for (const el of headings) {
+    const level = Number(el.tagName.slice(1));
+    if (level >= minLevel && level <= maxLevel && el.textContent?.trim()) {
+      count += 1;
+    }
   }
+  return count;
 }
 
 export function useDocAsideScientist() {
   const route = useRoute();
-  const { frontmatter, site, theme } = useData();
-  const headerCount = ref(0);
+  const { frontmatter, page, site, theme } = useData();
+  const domHeaderCount = ref(0);
 
   const refreshHeaders = () => {
     const outline = frontmatter.value.outline ?? theme.value.outline;
-    headerCount.value = countOutlineHeaders(outline);
+    domHeaderCount.value = countOutlineHeaders(outline);
   };
 
+  onMounted(refreshHeaders);
   onContentUpdated(refreshHeaders);
-
-  watch(() => route.path, refreshHeaders);
+  watch(
+    () => route.path,
+    () => {
+      void nextTick(refreshHeaders);
+    }
+  );
 
   const scientist = computed((): DocAsideScientist | null => {
     const layout = frontmatter.value.layout;
@@ -70,14 +92,22 @@ export function useDocAsideScientist() {
       return null;
     }
 
-    const path = normalizeDocPath(route.path, site.value.base);
+    const path = normalizeRoutePath(route.path, site.value.base);
     const isGalleryAside =
       pageClass.includes("gallery-aside-page") || isGalleryAsidePath(path, pageClass);
 
     if (frontmatter.value.outline === false && !isGalleryAside) return null;
-    if (headerCount.value <= 0 && !isGalleryAside) return null;
 
-    const id = resolveSectionScientistId(path);
+    const ssrHeaderCount = Array.isArray(page.value.headers) ? page.value.headers.length : 0;
+    const effectiveCount = Math.max(domHeaderCount.value, ssrHeaderCount);
+    if (effectiveCount <= 0 && !isGalleryAside) return null;
+
+    const override = frontmatter.value.scientist;
+    if (override === false) return null;
+    const id =
+      typeof override === "string" && override.trim()
+        ? override.trim()
+        : resolveSectionScientistId(path);
     if (!id) return null;
 
     const entry = scientists[id];
