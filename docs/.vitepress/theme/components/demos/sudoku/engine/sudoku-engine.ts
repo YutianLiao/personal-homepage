@@ -160,4 +160,8 @@ export class UndoStack {
   get canUndo() {
     return this.stack.length > 0;
   }
+
+  get size() {
+    return this.stack.length;
+  }
 }

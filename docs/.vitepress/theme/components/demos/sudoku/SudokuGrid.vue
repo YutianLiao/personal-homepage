@@ -101,7 +101,10 @@ function onSelect(i: number) {
           v-for="d in DIGITS"
           :key="d"
           class="sudoku-grid__note"
-          :class="{ 'sudoku-grid__note--on': noteLists[i - 1].includes(d) }"
+          :class="{
+            'sudoku-grid__note--on': noteLists[i - 1].includes(d),
+            'sudoku-grid__note--match': selectedDigit === d && noteLists[i - 1].includes(d)
+          }"
         >
           {{ noteLists[i - 1].includes(d) ? d : "" }}
         </span>

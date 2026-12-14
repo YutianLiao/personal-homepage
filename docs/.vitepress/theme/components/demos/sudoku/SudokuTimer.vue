@@ -49,21 +49,21 @@ onBeforeUnmount(stop);
 <template>
   <time
     v-if="running"
-    class="sudoku-arena__timer"
+    class="sudoku-timer"
     :datetime="`PT${Math.floor(displayMs / 1000)}S`"
   >
     {{ formatTime(displayMs) }}
   </time>
   <time
     v-else-if="finalMs != null"
-    class="sudoku-arena__timer sudoku-arena__timer--done"
+    class="sudoku-timer is-done"
     :datetime="`PT${Math.floor(finalMs / 1000)}S`"
   >
     {{ formatTime(finalMs) }}
   </time>
   <span
     v-else
-    class="sudoku-arena__timer sudoku-arena__timer--placeholder"
+    class="sudoku-timer is-idle"
     aria-hidden="true"
   >
     00:00.00

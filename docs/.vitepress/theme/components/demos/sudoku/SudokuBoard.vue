@@ -2,8 +2,8 @@
 import { computed, onMounted, onUnmounted } from "vue";
 import type { BoardTheme, PuzzleFull } from "./types";
 import type { CellValue, Digit, NotesGrid } from "./engine/sudoku-engine";
+import { DIFFICULTY_META } from "./difficulty";
 import SudokuGrid from "./SudokuGrid.vue";
-import SudokuKeypad from "./SudokuKeypad.vue";
 
 const props = defineProps<{
   puzzle: PuzzleFull;
@@ -11,12 +11,10 @@ const props = defineProps<{
   given: boolean[];
   notes: NotesGrid;
   selected: number;
+  selectedCoord: string;
   conflicts: Set<number>;
   related: Set<number>;
   selectedDigit: number;
-  noteMode: boolean;
-  canUndo: boolean;
-  finished: boolean;
   failed: boolean;
   locked: boolean;
   keyboardPaused?: boolean;
@@ -35,21 +33,10 @@ const emit = defineEmits<{
   toggleNotes: [];
   move: [dr: number, dc: number];
   "update:theme": [t: BoardTheme];
-  abandon: [];
   submit: [];
 }>();
 
-const sourceLine = computed(() => {
-  const p = props.puzzle;
-  const parts = [p.sourceLabel, capitalize(p.difficulty)];
-  if (p.rating != null) parts.push(`Rating ${p.rating}`);
-  if (props.isRepeat) parts.push("重复挑战");
-  return parts.join(" · ");
-});
-
-function capitalize(s: string) {
-  return s.charAt(0).toUpperCase() + s.slice(1);
-}
+const level = computed(() => DIFFICULTY_META[props.puzzle.difficulty]);
 
 function onKey(e: KeyboardEvent) {
   if (props.locked || props.keyboardPaused) return;
@@ -75,10 +62,11 @@ function onKey(e: KeyboardEvent) {
   } else if (e.key === "n" || e.key === "N") {
     e.preventDefault();
     emit("toggleNotes");
-  } else if (e.key === "z" && (e.metaKey || e.ctrlKey)) {
+  } else if (e.key.toLowerCase() === "z" && (e.metaKey || e.ctrlKey)) {
     e.preventDefault();
     emit("undo");
   } else if (e.key === "Enter" && !e.metaKey && !e.ctrlKey) {
+    if (tag === "BUTTON" && !(e.target as HTMLElement).closest(".sudoku-grid")) return;
     e.preventDefault();
     emit("submit");
   } else if (/^[1-9]$/.test(e.key)) {
@@ -97,29 +85,38 @@ function toggleTheme() {
 
 <template>
   <section
-    class="sudoku-board sudoku-demo__panel"
-    :class="[
-      theme === 'midnight' ? 'sudoku-board--midnight' : 'sudoku-board--light',
-      { 'sudoku-board--failed': failed },
-    ]"
-    aria-label="数独对局"
+    class="sudoku-board"
+    :class="[`sudoku-board--${theme}`, { 'sudoku-board--failed': failed }]"
+    aria-label="数独棋盘"
   >
     <header class="sudoku-board__head">
       <div class="sudoku-board__meta">
-        <span class="sudoku-board__source">{{ sourceLine }}</span>
-        <span class="sudoku-board__id" title="Puzzle ID">#{{ puzzle.id.slice(0, 8) }}</span>
+        <span class="sudoku-badge" :class="`sudoku-badge--${puzzle.difficulty}`">
+          {{ level.zh }}<small>{{ level.en }}</small>
+        </span>
+        <span class="sudoku-board__source">
+          {{ puzzle.sourceLabel }}<template v-if="puzzle.rating != null"> · 评分 {{ puzzle.rating }}</template>
+        </span>
+        <span v-if="isRepeat" class="sudoku-board__repeat">历史重玩</span>
       </div>
-      <div class="sudoku-board__controls">
-        <button type="button" class="sudoku-board__theme" @click="toggleTheme">
-          {{ theme === "light" ? "Midnight" : "Light Ink" }}
-        </button>
+
+      <div class="sudoku-board__tools">
+        <span v-if="!locked" class="sudoku-board__coord" aria-label="当前选中格坐标">{{ selectedCoord }}</span>
         <button
-          v-if="!locked"
           type="button"
-          class="sudoku-board__abandon"
-          @click="emit('abandon')"
+          class="sudoku-board__theme"
+          :aria-pressed="theme === 'midnight'"
+          :title="theme === 'light' ? '切换深空夜间棋盘' : '切换暖纸日间棋盘'"
+          @click="toggleTheme"
         >
-          放弃
+          <svg v-if="theme === 'light'" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" />
+          </svg>
+          <svg v-else viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+          </svg>
+          {{ theme === "light" ? "夜间棋盘" : "日间棋盘" }}
         </button>
       </div>
     </header>
@@ -140,21 +137,5 @@ function toggleTheme() {
         @select="emit('select', $event)"
       />
     </div>
-
-    <SudokuKeypad
-      :note-mode="noteMode"
-      :can-undo="canUndo"
-      :disabled="locked"
-      :show-submit="!locked"
-      @digit="emit('digit', $event)"
-      @erase="emit('erase')"
-      @undo="emit('undo')"
-      @toggle-notes="emit('toggleNotes')"
-      @submit="emit('submit')"
-    />
-
-    <p class="sudoku-board__keys" aria-hidden="true">
-      方向键移动 · 1–9 填数 · N 笔记 · Enter 提交 · Backspace 擦除 · ⌘/Ctrl+Z 撤销
-    </p>
   </section>
 </template>

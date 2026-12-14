@@ -1,54 +1,99 @@
+<script setup lang="ts">
+import type { TokenizerExperiment } from "./types";
+
+const emit = defineEmits<{
+  runExperiment: [experiment: TokenizerExperiment];
+}>();
+</script>
+
 <template>
-  <div class="tokenizer-explanation">
-    <p class="tokenizer-explanation__lead">
-      字符级分词直接把文本拆成一个个 Unicode 字符，每个字符就是一个独立的 token。这种策略曾在早期 char-RNN 模型和部分中文、日文、韩文（CJK）模型中使用，核心思路是用最小的词表换取对任意文本的编码能力。
+  <div class="tokenizer-doc">
+    <p class="tokenizer-doc__lead">
+      字符级分词把文本拆成一个个完整的 Unicode 码点，每个字符就是一个 token。它的词表极小、覆盖面极广，代价是序列长度会显著拉长。
     </p>
 
-    <h4>原理</h4>
-    <p>
-      把每个 Unicode 码点（包括字母、汉字、标点、emoji 等）都当作一个 token。因为不依赖任何预设词汇，所以词表可以做到极小——通常只需要几千个条目，就能表示世界上几乎所有文字。
-    </p>
+    <h4>切分轨迹图解</h4>
+    <figure class="tokenizer-trace" aria-label="Character Unicode 码点切分示例">
+      <div class="tokenizer-trace__row">
+        <span class="tokenizer-trace__tag">输入</span>
+        <div class="tokenizer-trace__items">
+          <span class="tokenizer-trace__node"><code>"Hi 🚀"</code><small>UTF-16 长度 5 · UTF-8 字节 7</small></span>
+        </div>
+      </div>
+      <div class="tokenizer-trace__arrow" aria-hidden="true">↓ Array.from() 按 Unicode 码点迭代</div>
+      <div class="tokenizer-trace__row">
+        <span class="tokenizer-trace__tag">4 个 Token</span>
+        <div class="tokenizer-trace__items">
+          <span class="tokenizer-trace__pill"><code>H</code><em>字符</em></span>
+          <span class="tokenizer-trace__pill"><code>i</code><em>字符</em></span>
+          <span class="tokenizer-trace__pill is-muted"><code>␣</code><em>空白</em></span>
+          <span class="tokenizer-trace__pill"><code>🚀</code><em>标点 / 符号</em></span>
+        </div>
+      </div>
+      <figcaption class="tokenizer-trace__caption">
+        按码点展开可以避免把 Emoji 等代理对字符拦腰截断，中英文与 Emoji 均保持 1 字符 = 1 token。
+      </figcaption>
+    </figure>
 
-    <h4>实现步骤</h4>
-    <ol class="tokenizer-explanation__steps">
-      <li>用 <code>Array.from(text)</code> 按 Unicode 码点展开文本，这能正确处理 emoji 等需要代理对（surrogate pair）的字符。</li>
-      <li>将每个字符映射为一个独立 token，空格和标点也都会获得自己的编号，可以单独标记颜色或权重。</li>
+    <h4>工作原理</h4>
+    <ol class="tokenizer-doc__steps">
+      <li>使用 <code>Array.from(text)</code> 按 Unicode 码点展开文本，确保 Emoji 等代理对字符不被拆坏。</li>
+      <li>每个码点独立成为一个 token，并归类为字符、标点或空白（可在「按类型」着色下查看）。</li>
+      <li>真实模型会基于语料为高频字符分配词表编号；本 Demo 不构建静态字符表，因此不生成 ID。</li>
     </ol>
 
-    <h4>复杂度</h4>
-    <p class="tokenizer-explanation__complexity">
-      时间 O(n)，空间 O(n)，其中 <em>n</em> 是文本的字符数量。实现非常直接，只需一次线性扫描。
-    </p>
+    <aside class="tokenizer-doc__try">
+      <div class="tokenizer-doc__try-head">
+        <strong>互动实验</strong>
+        <div class="tokenizer-doc__try-actions">
+          <button
+            type="button"
+            class="tokenizer-doc__try-btn"
+            @click="emit('runExperiment', { algorithmId: 'character', sampleId: 'unicode', colorMode: 'kind', viewMode: 'chips' })"
+          >
+            载入「公式与 Emoji」并按类型着色 ↑
+          </button>
+          <button
+            type="button"
+            class="tokenizer-doc__try-btn"
+            @click="emit('runExperiment', { algorithmId: 'character', sampleId: 'speech', viewMode: 'text' })"
+          >
+            对比「英文演讲」序列长度 ↑
+          </button>
+        </div>
+      </div>
+      <p>
+        在「英文演讲」中对照右侧对比图：同一句话，Character 的 token 数比 Whitespace 多出 5 倍以上；而在「公式与 Emoji」中，🚀 依然保持为完整的 1 个 token。
+      </p>
+    </aside>
 
-    <div class="tokenizer-explanation__pros-cons">
-      <div class="tokenizer-explanation__pros-cons-col">
+    <div class="tokenizer-doc__pros-cons">
+      <section class="tokenizer-doc__pros">
         <h4>优点</h4>
-        <p>
-          词表极小（通常 &lt; 5000），任何生僻字、颜文字、乱码都能被直接编码，没有未登录词（OOV）的烦恼；对形态变化丰富的语言（如阿拉伯语、土耳其语）也很友好。
-        </p>
-      </div>
-      <div class="tokenizer-explanation__pros-cons-col">
-        <h4>缺点</h4>
-        <p>
-          把序列拉得非常长，原本一个单词「hello」就会被拆成 5 个 token，导致模型需要处理的步数大增，计算效率低，而且很难直接从单字符层面捕捉到完整的词语含义。
-        </p>
-      </div>
+        <ul>
+          <li>词表规模小（通常数千条），几乎不存在未登录词。</li>
+          <li>对拼写错误、构词变化丰富的语言天然鲁棒。</li>
+        </ul>
+      </section>
+      <section class="tokenizer-doc__cons">
+        <h4>局限</h4>
+        <ul>
+          <li>序列大幅变长，而标准自注意力的计算量随长度平方增长。</li>
+          <li>单字符语义密度低，模型需要更深的网络才能组合出词义。</li>
+        </ul>
+      </section>
     </div>
 
-    <p>
-      尽管单独使用字符分词器的场景已不多见，但它依然是构成更先进子词算法（如 BPE）的「基础粒子」，也是理解分词粒度的重要参照点。
-    </p>
-
-    <h4>参考</h4>
-    <ul class="tokenizer-explanation__refs">
+    <h4>延伸阅读</h4>
+    <ul class="tokenizer-doc__refs">
       <li>
         <a href="https://karpathy.github.io/2015/05/21/rnn-effectiveness/" target="_blank" rel="noopener noreferrer">
-          Karpathy — The Unreasonable Effectiveness of Recurrent Neural Networks
+          Karpathy 2015 — The Unreasonable Effectiveness of Recurrent Neural Networks
         </a>
       </li>
       <li>
-        <a href="https://arxiv.org/abs/1508.07909" target="_blank" rel="noopener noreferrer">
-          Sennrich et al. 2016 — Subword Units (对比字符级基线)
+        <a href="https://arxiv.org/abs/2103.06874" target="_blank" rel="noopener noreferrer">
+          Clark et al. 2022 — CANINE: Tokenization-Free Encoder
         </a>
       </li>
     </ul>

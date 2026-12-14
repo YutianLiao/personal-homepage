@@ -1,25 +1,24 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from "vue";
-import { useRoute } from "vitepress";
+import { useRoute, withBase } from "vitepress";
 import "./sudoku.css";
 import type { BoardTheme, CompleteResult, DemoPhase, Difficulty } from "./types";
 import { useSudokuAuth } from "./composables/useSudokuAuth";
 import { useSudokuGame } from "./composables/useSudokuGame";
 import { useSudokuPuzzles } from "./composables/useSudokuPuzzles";
-import { formatTime, useSudokuRecords } from "./composables/useSudokuRecords";
+import { useSudokuRecords } from "./composables/useSudokuRecords";
 import SudokuLogin from "./SudokuLogin.vue";
 import SudokuLobby from "./SudokuLobby.vue";
 import SudokuBoard from "./SudokuBoard.vue";
-import SudokuTimer from "./SudokuTimer.vue";
+import SudokuPlayPanel from "./SudokuPlayPanel.vue";
 import SudokuHallOfFame from "./SudokuHallOfFame.vue";
 import SudokuStats from "./SudokuStats.vue";
 import SudokuHistory from "./SudokuHistory.vue";
 import SudokuConfetti from "./SudokuConfetti.vue";
-import SudokuSketchDecor from "./SudokuSketchDecor.vue";
 
 type ArenaPanel = "hof" | "stats" | "history";
 
-const { authenticated, logout, refresh: refreshAuth } = useSudokuAuth();
+const { authenticated, isGuest, logout, refresh: refreshAuth } = useSudokuAuth();
 const game = useSudokuGame();
 const puzzles = useSudokuPuzzles();
 const recordsApi = useSudokuRecords();
@@ -41,9 +40,13 @@ const {
   submitEmpty,
   locked,
   conflicts,
+  conflictCount,
   related,
   selectedDigit,
+  selectedCoord,
   canUndo,
+  filledCount,
+  remaining,
   isPlaying,
   startedAt,
 } = game;
@@ -53,6 +56,7 @@ const {
   globalBestMs,
   averageMs,
   byDifficulty,
+  bestByDifficulty,
   completedIds,
   completionHistory,
   storageMode,
@@ -74,17 +78,21 @@ const phase = ref<DemoPhase>("login");
 const theme = ref<BoardTheme>("light");
 const busy = ref(false);
 const statusMsg = ref("");
+const submitNotice = ref("");
+const lastDifficulty = ref<Difficulty | "all">("all");
 const completeResult = ref<CompleteResult | null>(null);
 const showAbandonConfirm = ref(false);
-const showFailModal = ref(false);
 const showConfetti = ref(false);
 const activePanel = ref<ArenaPanel | null>(null);
 
-const panelTitles: Record<ArenaPanel, string> = {
-  hof: "Hall of Fame",
-  stats: "Your Stats",
-  history: "历史记录",
-};
+let noticeTimer: ReturnType<typeof setTimeout> | null = null;
+let confettiTimer: ReturnType<typeof setTimeout> | null = null;
+
+const PANEL_TABS: { id: ArenaPanel; label: string }[] = [
+  { id: "hof", label: "名人堂" },
+  { id: "stats", label: "个人统计" },
+  { id: "history", label: "历史与备份" },
+];
 
 function closePanel() {
   activePanel.value = null;
@@ -95,9 +103,25 @@ function openPanel(panel: ArenaPanel) {
 }
 
 const puzzleCount = computed(() => puzzles.index.value?.total ?? 0);
-const keyboardPaused = computed(
-  () => Boolean(activePanel.value || showAbandonConfirm.value || showFailModal.value)
-);
+const bankCounts = computed(() => puzzles.index.value?.difficulties);
+const keyboardPaused = computed(() => Boolean(activePanel.value || showAbandonConfirm.value));
+
+function clearNotice() {
+  submitNotice.value = "";
+  if (noticeTimer) {
+    clearTimeout(noticeTimer);
+    noticeTimer = null;
+  }
+}
+
+function flashNotice(msg: string) {
+  submitNotice.value = msg;
+  if (noticeTimer) clearTimeout(noticeTimer);
+  noticeTimer = setTimeout(() => {
+    submitNotice.value = "";
+    noticeTimer = null;
+  }, 3600);
+}
 
 onMounted(async () => {
   refreshAuth();
@@ -115,6 +139,7 @@ onMounted(async () => {
 watch(authenticated, (ok) => {
   if (!ok) {
     game.reset();
+    clearNotice();
     phase.value = "login";
   } else if (phase.value === "login") {
     phase.value = "lobby";
@@ -126,9 +151,9 @@ watch(
   () => {
     if (isPlaying.value) {
       game.reset();
+      clearNotice();
       phase.value = "lobby";
       completeResult.value = null;
-      showFailModal.value = false;
       showConfetti.value = false;
     }
   }
@@ -136,11 +161,17 @@ watch(
 
 watch(celebrating, (on) => {
   showConfetti.value = on;
+  if (confettiTimer) clearTimeout(confettiTimer);
   if (on) {
-    window.setTimeout(() => {
+    confettiTimer = setTimeout(() => {
       showConfetti.value = false;
+      confettiTimer = null;
     }, 3200);
   }
+});
+
+watch(filledCount, () => {
+  if (submitNotice.value) clearNotice();
 });
 
 function onBeforeUnload() {
@@ -153,10 +184,6 @@ function onDocumentKeydown(e: KeyboardEvent) {
     showAbandonConfirm.value = false;
     return;
   }
-  if (showFailModal.value) {
-    showFailModal.value = false;
-    return;
-  }
   if (activePanel.value) {
     activePanel.value = null;
   }
@@ -165,11 +192,20 @@ function onDocumentKeydown(e: KeyboardEvent) {
 onUnmounted(() => {
   window.removeEventListener("beforeunload", onBeforeUnload);
   window.removeEventListener("keydown", onDocumentKeydown);
+  if (noticeTimer) clearTimeout(noticeTimer);
+  if (confettiTimer) clearTimeout(confettiTimer);
   game.reset();
 });
 
 async function handleSubmit() {
   if (!activePuzzle.value || locked.value) return;
+  const emptyLeft = 81 - filledCount.value;
+  if (emptyLeft > 0) {
+    game.selectFirstEmpty();
+    flashNotice(`还有 ${emptyLeft} 格未填写，已定位到下一个空格——请填满 81 格后再提交。`);
+    return;
+  }
+  clearNotice();
   const result = game.submit();
   if (result === "success") {
     const puzzle = activePuzzle.value;
@@ -182,15 +218,14 @@ async function handleSubmit() {
     completeResult.value = { timeMs, isNewBest, previousBestMs, puzzle };
     phase.value = "completed";
     showConfetti.value = true;
-    return;
   }
-  showFailModal.value = true;
 }
 
 async function startNew(difficulty: Difficulty | "all") {
   busy.value = true;
   statusMsg.value = "";
-  showFailModal.value = false;
+  clearNotice();
+  lastDifficulty.value = difficulty;
   try {
     const { puzzle, repeat } = await puzzles.pickNewPuzzle(
       difficulty,
@@ -210,7 +245,7 @@ async function startNew(difficulty: Difficulty | "all") {
 async function startHistory() {
   busy.value = true;
   statusMsg.value = "";
-  showFailModal.value = false;
+  clearNotice();
   try {
     const id = pickRandomCompletedId();
     if (!id) {
@@ -240,7 +275,7 @@ function requestAbandon() {
 
 function confirmAbandon() {
   showAbandonConfirm.value = false;
-  showFailModal.value = false;
+  clearNotice();
   game.reset();
   completeResult.value = null;
   showConfetti.value = false;
@@ -252,7 +287,7 @@ function cancelAbandon() {
 }
 
 function backToLobby() {
-  showFailModal.value = false;
+  clearNotice();
   game.reset();
   completeResult.value = null;
   showConfetti.value = false;
@@ -260,93 +295,100 @@ function backToLobby() {
 }
 
 function retryAfterFail() {
-  showFailModal.value = false;
+  clearNotice();
   game.retrySamePuzzle();
+  completeResult.value = null;
+  phase.value = "playing";
 }
 
 async function playAgain() {
-  await startNew("all");
+  await startNew(lastDifficulty.value);
 }
 
 function onLogout() {
+  clearNotice();
   game.reset();
   logout();
-}
-
-async function onBindFile() {
-  await bindSyncFile();
-}
-
-async function onBindNew() {
-  await bindNewSyncFile();
-}
-
-async function onUnbind() {
-  await unbindSyncFile();
-}
-
-function onExportData() {
-  exportData();
-}
-
-async function onImportData(file: File, mode: "replace" | "merge") {
-  await importData(file, mode);
 }
 </script>
 
 <template>
-  <div class="sudoku-demo-scene" :class="{ 'sudoku-demo-scene--login': !authenticated }">
-    <SudokuSketchDecor v-if="authenticated" />
-
-    <div class="sudoku-demo-scene__main">
-      <div v-if="!authenticated" class="sudoku-demo sudoku-demo--login">
-        <SudokuLogin @success="phase = 'lobby'" />
-      </div>
-
-      <div
-        v-else
-        class="sudoku-demo sudoku-demo--arena"
-        :class="{
-          'sudoku-demo--lobby': phase === 'lobby',
-          'sudoku-demo--playing': phase === 'playing',
-        }"
-      >
+  <div class="sudoku-app">
     <SudokuConfetti :active="showConfetti" />
 
-    <header class="sudoku-arena__hud">
-      <div class="sudoku-arena__brand">
-        <h2 class="sudoku-arena__title site-page-title">Sudoku Lab</h2>
-        <SudokuTimer
-          :started-at="startedAt"
-          :running="phase === 'playing'"
-          :final-ms="phase === 'completed' && completeResult ? completeResult.timeMs : null"
-        />
-      </div>
-      <nav class="sudoku-arena__nav" aria-label="数独导航">
-        <button type="button" class="sudoku-arena__nav-btn" @click="openPanel('hof')">名人堂</button>
-        <button type="button" class="sudoku-arena__nav-btn" @click="openPanel('stats')">统计</button>
-        <button type="button" class="sudoku-arena__nav-btn" @click="openPanel('history')">历史记录</button>
-        <button type="button" class="sudoku-arena__nav-btn sudoku-arena__nav-btn--ghost" @click="onLogout">登出</button>
-      </nav>
-    </header>
+    <!-- Phase 1: Gate / Guest entry -->
+    <SudokuLogin
+      v-if="!authenticated"
+      :puzzle-count="puzzleCount"
+      @success="phase = 'lobby'"
+    />
 
-    <div class="sudoku-arena__body">
-      <p v-if="statusMsg" class="sudoku-demo__status" role="status">{{ statusMsg }}</p>
+    <!-- Phase 2 & 3: Editorial Sudoku Workspace -->
+    <div v-else class="sudoku-workspace">
+      <header class="sudoku-topbar">
+        <div class="sudoku-topbar__brand">
+          <div class="sudoku-crumb-row">
+            <a :href="withBase('/demos/')" class="sudoku-crumb">← Demo 总览</a>
+            <span class="sudoku-crumb-sep" aria-hidden="true">/</span>
+            <span class="sudoku-eyebrow">Interactive Demo · Logic Puzzle</span>
+          </div>
+          <div class="sudoku-topbar__title-row">
+            <h1 class="sudoku-topbar__title site-page-title">Sudoku Lab</h1>
+            <span class="sudoku-session-pill" :class="{ 'is-guest': isGuest }">
+              {{ isGuest ? "访客试玩" : "已解锁" }}
+            </span>
+          </div>
+        </div>
 
-      <div class="sudoku-arena__stage">
+        <nav class="sudoku-topbar__nav" aria-label="数独辅助面板">
+          <button
+            v-for="tab in PANEL_TABS"
+            :key="tab.id"
+            type="button"
+            class="sudoku-nav-btn"
+            :class="{ 'is-active': activePanel === tab.id }"
+            @click="openPanel(tab.id)"
+          >
+            {{ tab.label }}
+          </button>
+          <button type="button" class="sudoku-nav-btn sudoku-nav-btn--quiet" @click="onLogout">
+            退出
+          </button>
+        </nav>
+      </header>
+
+      <p v-if="statusMsg" class="sudoku-alert" role="status">{{ statusMsg }}</p>
+
+      <!-- Lobby -->
+      <SudokuLobby
+        v-if="phase === 'lobby'"
+        :completed-count="totalCompleted"
+        :puzzle-count="puzzleCount"
+        :bank-counts="bankCounts"
+        :by-difficulty="byDifficulty"
+        :best-by-difficulty="bestByDifficulty"
+        :global-best-ms="globalBestMs"
+        :average-ms="averageMs"
+        :loading="busy || puzzles.loading.value"
+        :initial-difficulty="lastDifficulty"
+        @new-challenge="startNew"
+        @history-challenge="startHistory"
+        @open-records="openPanel('history')"
+        @open-hof="openPanel('hof')"
+      />
+
+      <!-- Playing & Completed: 2-column focus desk -->
+      <div v-else-if="activePuzzle" class="sudoku-arena">
         <SudokuBoard
-          v-if="(phase === 'playing' || phase === 'completed') && activePuzzle"
           :puzzle="activePuzzle"
           :values="values"
           :given="given"
           :notes="notes"
           :selected="selected"
+          :selected-coord="selectedCoord"
           :conflicts="conflicts"
           :related="related"
           :selected-digit="selectedDigit"
-          :note-mode="noteMode"
-          :can-undo="canUndo"
-          :finished="finished"
           :failed="failed"
           :locked="locked"
           :keyboard-paused="keyboardPaused"
@@ -362,87 +404,73 @@ async function onImportData(file: File, mode: "replace" | "merge") {
           @undo="game.undoMove"
           @toggle-notes="game.toggleNoteMode"
           @move="(dr, dc) => game.moveSelection(dr, dc)"
-          @abandon="requestAbandon"
           @submit="handleSubmit"
         />
 
-        <section
-          v-else-if="phase === 'lobby'"
-          class="sudoku-board sudoku-demo__panel sudoku-board--light sudoku-arena__idle-board"
-          aria-label="等待开始"
-        >
-          <header class="sudoku-board__head sudoku-arena__idle-head">
-            <span class="sudoku-board__source sudoku-arena__idle-label">Ready</span>
-            <span class="sudoku-board__id">选择难度后开始</span>
-          </header>
-
-          <div class="sudoku-board__grid-wrap">
-            <div class="sudoku-demo__idle-grid" aria-hidden="true">
-              <span v-for="n in 81" :key="n" :style="{ '--idle-i': String(n - 1) }" />
-            </div>
-          </div>
-        </section>
-      </div>
-
-      <div
-        v-if="phase === 'completed' && completeResult"
-        class="sudoku-arena__result"
-        aria-live="polite"
-      >
-        <p class="sudoku-arena__result-label">
-          <template v-if="completeResult.isNewBest">新纪录</template>
-          <template v-else>完成</template>
-        </p>
-        <p class="sudoku-demo__complete-time">{{ formatTime(completeResult.timeMs) }}</p>
-        <p class="site-prose sudoku-arena__result-copy">
-          <template v-if="completeResult.isNewBest && completeResult.previousBestMs != null">
-            上次最佳 {{ formatTime(completeResult.previousBestMs) }}
-          </template>
-          <template v-else-if="!completeResult.isNewBest">
-            最佳仍为 {{ formatTime(completeResult.previousBestMs!) }}
-          </template>
-        </p>
-        <p class="sudoku-demo__muted">
-          {{ completeResult.puzzle.sourceLabel }} · {{ completeResult.puzzle.difficulty }}
-        </p>
-        <div class="sudoku-demo__complete-actions">
-          <button type="button" class="sudoku-lobby__btn sudoku-lobby__btn--primary" @click="playAgain">
-            再来一题
-          </button>
-          <button type="button" class="sudoku-lobby__btn" @click="backToLobby">返回大厅</button>
-        </div>
+        <SudokuPlayPanel
+          :started-at="startedAt"
+          :running="isPlaying"
+          :final-ms="locked ? elapsedMs : null"
+          :filled-count="filledCount"
+          :remaining="remaining"
+          :selected-digit="selectedDigit"
+          :selected-coord="selectedCoord"
+          :note-mode="noteMode"
+          :can-undo="canUndo"
+          :conflict-count="conflictCount"
+          :finished="finished"
+          :failed="failed"
+          :result="completeResult"
+          :wrong-count="submitWrong.size"
+          :empty-count="submitEmpty.size"
+          :notice="submitNotice"
+          :busy="busy"
+          @digit="game.applyDigit"
+          @erase="game.erase"
+          @undo="game.undoMove"
+          @toggle-notes="game.toggleNoteMode"
+          @submit="handleSubmit"
+          @abandon="requestAbandon"
+          @retry="retryAfterFail"
+          @play-again="playAgain"
+          @back-to-lobby="backToLobby"
+        />
       </div>
     </div>
 
-    <footer v-if="phase === 'lobby'" class="sudoku-arena__dock">
-      <SudokuLobby
-        :completed-count="totalCompleted"
-        :puzzle-count="puzzleCount"
-        :loading="busy || puzzles.loading.value"
-        @new-challenge="startNew"
-        @history-challenge="startHistory"
-      />
-    </footer>
-
+    <!-- Unified Tabbed Reference Sheet (Hall of Fame / Stats / History & Sync) -->
     <div
       v-if="activePanel"
-      class="sudoku-arena__overlay"
+      class="sudoku-overlay"
       @click.self="closePanel"
     >
       <div
-        class="sudoku-arena__sheet sudoku-arena__sheet--panel"
-        :class="{ 'sudoku-arena__sheet--compact': activePanel === 'stats' }"
+        class="sudoku-sheet"
         role="dialog"
         aria-modal="true"
-        :aria-label="panelTitles[activePanel]"
+        aria-label="数独记录与名人堂"
       >
-        <header class="sudoku-arena__sheet-head">
-          <h3 class="sudoku-arena__sheet-title">{{ panelTitles[activePanel] }}</h3>
-          <button type="button" class="sudoku-arena__sheet-close" aria-label="关闭" @click="closePanel">
+        <header class="sudoku-sheet__head">
+          <div class="sudoku-sheet__tabs" role="tablist">
+            <button
+              v-for="tab in PANEL_TABS"
+              :key="tab.id"
+              type="button"
+              role="tab"
+              class="sudoku-sheet__tab"
+              :class="{ 'is-active': activePanel === tab.id }"
+              :aria-selected="activePanel === tab.id"
+              @click="activePanel = tab.id"
+            >
+              {{ tab.label }}
+            </button>
+          </div>
+          <button type="button" class="sudoku-sheet__close" aria-label="关闭面板" @click="closePanel">
             ×
           </button>
         </header>
-        <div class="sudoku-arena__sheet-body">
+
+        <div class="sudoku-sheet__body">
           <SudokuHallOfFame v-if="activePanel === 'hof'" :global-best-ms="globalBestMs" />
           <SudokuStats
             v-else-if="activePanel === 'stats'"
@@ -450,6 +478,8 @@ async function onImportData(file: File, mode: "replace" | "merge") {
             :global-best-ms="globalBestMs"
             :average-ms="averageMs"
             :by-difficulty="byDifficulty"
+            :best-by-difficulty="bestByDifficulty"
+            :bank-counts="bankCounts"
           />
           <SudokuHistory
             v-else-if="activePanel === 'history'"
@@ -458,52 +488,41 @@ async function onImportData(file: File, mode: "replace" | "merge") {
             :linked-file-name="linkedFileName"
             :storage-message="storageMessage"
             :supports-file-sync="supportsFileSync()"
-            @bind-file="onBindFile"
-            @bind-new="onBindNew"
-            @unbind="onUnbind"
-            @export-data="onExportData"
-            @import-data="onImportData"
+            @bind-file="bindSyncFile"
+            @bind-new="bindNewSyncFile"
+            @unbind="unbindSyncFile"
+            @export-data="exportData"
+            @import-data="importData"
           />
         </div>
       </div>
     </div>
 
+    <!-- Abandon confirmation dialog -->
     <div
       v-if="showAbandonConfirm"
-      class="sudoku-demo__modal"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="sudoku-abandon-title"
+      class="sudoku-overlay"
+      @click.self="cancelAbandon"
     >
-      <div class="sudoku-demo__modal-card">
-        <h3 id="sudoku-abandon-title">本局将作废</h3>
-        <p class="site-prose">返回大厅后，本次对局不会写入任何记录，相当于未开始。</p>
-        <div class="sudoku-demo__complete-actions">
-          <button type="button" class="sudoku-lobby__btn sudoku-lobby__btn--primary" @click="confirmAbandon">
+      <div
+        class="sudoku-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="sudoku-abandon-title"
+      >
+        <p class="sudoku-eyebrow">确认操作</p>
+        <h3 id="sudoku-abandon-title" class="sudoku-dialog__title">放弃当前对局？</h3>
+        <p class="sudoku-dialog__copy">
+          返回大厅后，本局进度与用时都会清零，不会写入历史记录或最佳成绩。
+        </p>
+        <div class="sudoku-dialog__actions">
+          <button type="button" class="sudoku-btn sudoku-btn--primary" @click="confirmAbandon">
             确认放弃
           </button>
-          <button type="button" class="sudoku-lobby__btn" @click="cancelAbandon">继续做题</button>
-        </div>
-      </div>
-    </div>
-
-    <div
-      v-if="showFailModal"
-      class="sudoku-demo__modal"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="sudoku-fail-title"
-    >
-      <div class="sudoku-demo__modal-card sudoku-demo__modal-card--fail">
-        <h3 id="sudoku-fail-title">提交未通过</h3>
-        <div class="sudoku-demo__complete-actions">
-          <button type="button" class="sudoku-lobby__btn sudoku-lobby__btn--primary" @click="retryAfterFail">
-            重新尝试
+          <button type="button" class="sudoku-btn sudoku-btn--ghost" @click="cancelAbandon">
+            继续做题
           </button>
-          <button type="button" class="sudoku-lobby__btn" @click="backToLobby">返回大厅</button>
         </div>
-      </div>
-    </div>
       </div>
     </div>
   </div>

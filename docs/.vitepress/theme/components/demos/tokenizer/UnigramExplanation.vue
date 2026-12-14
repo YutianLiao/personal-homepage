@@ -1,57 +1,123 @@
+<script setup lang="ts">
+import type { TokenizerExperiment } from "./types";
+
+const emit = defineEmits<{
+  runExperiment: [experiment: TokenizerExperiment];
+}>();
+</script>
+
 <template>
-  <div class="tokenizer-explanation">
-    <p class="tokenizer-explanation__lead">
-      Unigram LM 将分词建模为概率最大化问题：假设文本由子词序列 x = (x₁, …, xₖ) 独立生成，每个子词 xᵢ 拥有全局概率 p(xᵢ)，且 ∑<sub>x∈V</sub> p(x) = 1。句子 X 被切分为某序列的概率为 P(X) = ∏ p(xᵢ)。训练目标是在词表规模约束下，最大化语料对数似然 ∑ log P(sentence)。T5、XLNet、LLaMA 等通过 SentencePiece 采用这一框架。
-    </p>
-    <p>
-      与 BPE 的自下而上合并不同，Unigram 走自上而下剪枝：先从语料提取大规模种子词表（长度受限的字符 n-gram 等），用 EM 迭代估计各子词概率；再计算删除每个子词造成的似然损失 loss(x) ≈ c(x) · [log p(x) − log p(segment(x))]，批量剪掉损失最小的一批（SentencePiece 默认每次 20%），循环「EM → 损失评估 → 剪枝」直至词表降至目标值（如 32K）。
+  <div class="tokenizer-doc">
+    <p class="tokenizer-doc__lead">
+      Unigram 语言模型把分词建模为全局概率最优问题：假设词表中每个子词 <em>x</em> 独立出现且带有概率 <em>p</em>(<em>x</em>)，一种切分的概率即各子词概率之积。推理时通过动态规划找出概率最大的切分路径。T5、ALBERT、XLNet 等模型借助 SentencePiece 采用这一思路。
     </p>
 
-    <h4>训练流程</h4>
-    <ol class="tokenizer-explanation__steps">
-      <li>初始化种子词表：收集高频子串并保留基础字符，保证任意文本可还原。</li>
-      <li>E 步：按当前概率 p 统计各子词在语料中的期望出现次数（常用 Viterbi 近似取最优切分）。</li>
-      <li>M 步：用期望频次重估 p(w) = c(w) / ∑ c(w′)，迭代至收敛。</li>
-      <li>按删除损失排序批量剪枝，回到 EM，直至词表达标。</li>
-    </ol>
-
-    <h4>推理阶段</h4>
-    <ol class="tokenizer-explanation__steps">
-      <li>给定词表 V 与概率 p，设 dp[i] 为覆盖前 i 个字符的最大对数概率。</li>
-      <li>枚举所有匹配子词 w（text[i:j] = w），更新 dp[j] = max(dp[j], dp[i] + log p(w))。</li>
-      <li>回溯 dp 表得到概率最大的切分序列。</li>
-    </ol>
-
-    <h4>复杂度</h4>
-    <p class="tokenizer-explanation__complexity">
-      Viterbi 解码为 O(n · L<sub>max</sub>)，<em>n</em> 为字符数，L<sub>max</sub> 为最长子词长度；训练需多轮 EM 与剪枝，初始词表较大时内存开销显著。
-    </p>
-
-    <div class="tokenizer-explanation__pros-cons">
-      <div class="tokenizer-explanation__pros-cons-col">
-        <h4>优点</h4>
-        <p>
-          概率框架统一训练与推理，词表质量可用损失值量化；天然支持多候选切分与子词正则化（按 P(segment|sentence) 动态抽样），对多语言与形态丰富语言覆盖稳健。
-        </p>
-      </div>
-      <div class="tokenizer-explanation__pros-cons-col">
-        <h4>缺点</h4>
-        <p>
-          训练需多轮 EM 与语料扫描，成本高于 BPE；推理需动态规划且依赖完整概率表；词表质量高度依赖训练语料的代表性与规模。
-        </p>
-      </div>
+    <div class="tokenizer-doc__formula" role="math" aria-label="P(x1 到 xk) 等于 p(xi) 的连乘，取使其最大的切分">
+      <span><i>P</i>(<i>x</i><sub>1</sub>, <i>x</i><sub>2</sub>, …, <i>x</i><sub><i>k</i></sub>) = ∏<sub><i>i</i>=1</sub><sup><i>k</i></sup> <i>p</i>(<i>x</i><sub><i>i</i></sub>)</span>
+      <span class="tokenizer-doc__formula-sep" aria-hidden="true">⇒</span>
+      <span><i>x</i>* = argmax ∑ log <i>p</i>(<i>x</i><sub><i>i</i></sub>)</span>
     </div>
 
-    <h4>参考</h4>
-    <ul class="tokenizer-explanation__refs">
+    <h4>Viterbi 路径竞争图解</h4>
+    <figure class="tokenizer-trace" aria-label="Unigram 对 slave-owners 两条候选切分路径的对数概率比较">
+      <div class="tokenizer-trace__row">
+        <span class="tokenizer-trace__tag">路径 A（胜出）</span>
+        <div class="tokenizer-trace__items">
+          <span class="tokenizer-trace__pill is-accent"><code>slave-owners</code><em>−2.0</em></span>
+          <span class="tokenizer-trace__score is-win">总对数概率 = <strong>−2.0</strong></span>
+        </div>
+      </div>
+      <div class="tokenizer-trace__row">
+        <span class="tokenizer-trace__tag">路径 B（淘汰）</span>
+        <div class="tokenizer-trace__items">
+          <span class="tokenizer-trace__pill is-muted"><code>slave</code><em>−1.8</em></span>
+          <span class="tokenizer-trace__pill is-muted"><code>-</code><em>−3.4</em></span>
+          <span class="tokenizer-trace__pill is-muted"><code>owners</code><em>−2.0</em></span>
+          <span class="tokenizer-trace__score">总对数概率 = <strong>−7.2</strong></span>
+        </div>
+      </div>
+      <figcaption class="tokenizer-trace__caption">
+        Viterbi 在所有合法路径中比较对数概率之和；由于 −2.0 &gt; −7.2，连字符复合词被整体保留为一个 token。
+      </figcaption>
+    </figure>
+
+    <h4>训练：自上而下 EM 剪枝</h4>
+    <ol class="tokenizer-doc__steps">
+      <li>从语料初始化一个超大的候选子词集合，并始终保留全部单字符，确保任何输入皆可切分。</li>
+      <li>使用 EM 算法在语料上估计每个候选子词的概率分布。</li>
+      <li>衡量移除每个子词会导致语料总似然下降多少，剔除损失最小的 10%–20% 子词。</li>
+      <li>循环第 2–3 步，直至词表收缩到预设目标规模（如 32k）。</li>
+    </ol>
+
+    <h4>推理：Viterbi 动态规划</h4>
+    <p>
+      令 <code>dp[j]</code> 表示覆盖前 <em>j</em> 个字符的最大对数概率，转移方程为
+      <code>dp[j] = max<sub>i &lt; j</sub> (dp[i] + log p(text[i:j]))</code>，回溯指针即可得到全局最优切分，时间复杂度约为
+      O(<em>n</em> · <em>L</em>)（<em>L</em> 为最长子词长度）。
+    </p>
+    <p>
+      说明：本 Demo 内置一份精简教学词表（围绕「英文演讲」构造，含 30 余个子词及单字符回退），用于零延迟直观演示 Viterbi 决策过程，不代表完整多语言 SentencePiece 词表。
+    </p>
+
+    <aside class="tokenizer-doc__try">
+      <div class="tokenizer-doc__try-head">
+        <strong>互动实验</strong>
+        <div class="tokenizer-doc__try-actions">
+          <button
+            type="button"
+            class="tokenizer-doc__try-btn"
+            @click="emit('runExperiment', { algorithmId: 'unigram', sampleId: 'speech', viewMode: 'chips' })"
+          >
+            载入「英文演讲」看整词选中 ↑
+          </button>
+          <button
+            type="button"
+            class="tokenizer-doc__try-btn"
+            @click="emit('runExperiment', { algorithmId: 'unigram', text: 'the sons of former slave owners and slave-owners will sit down together', viewMode: 'chips' })"
+          >
+            对比 slave owners 与 slave-owners ↑
+          </button>
+        </div>
+      </div>
+      <p>
+        点击第二个实验按钮，在同一句话中并排观察 <code>slave owners</code>（空格分开）与 <code>slave-owners</code>（整体保留）的 Viterbi 切分结果。
+      </p>
+    </aside>
+
+    <div class="tokenizer-doc__pros-cons">
+      <section class="tokenizer-doc__pros">
+        <h4>优点</h4>
+        <ul>
+          <li>用统一的概率目标贯穿训练与推理，词表质量有明确数学刻画。</li>
+          <li>天然支持多候选采样（Subword Regularization），增强模型抗噪能力。</li>
+          <li>与语言无关的 SentencePiece 结合后，多语言覆盖表现稳健。</li>
+        </ul>
+      </section>
+      <section class="tokenizer-doc__cons">
+        <h4>局限</h4>
+        <ul>
+          <li>训练阶段需要多轮 EM 迭代与剪枝，构建耗时高于 BPE。</li>
+          <li>推理需维护完整概率表并运行动态规划，实现略复杂。</li>
+          <li>词表分布高度依赖训练语料的领域与语种配比。</li>
+        </ul>
+      </section>
+    </div>
+
+    <h4>延伸阅读</h4>
+    <ul class="tokenizer-doc__refs">
+      <li>
+        <a href="https://arxiv.org/abs/1804.10959" target="_blank" rel="noopener noreferrer">
+          Kudo 2018 — Subword Regularization（Unigram LM）
+        </a>
+      </li>
       <li>
         <a href="https://arxiv.org/abs/1808.06226" target="_blank" rel="noopener noreferrer">
-          Kudo 2018 — Subword Regularization (Unigram LM)
+          Kudo &amp; Richardson 2018 — SentencePiece
         </a>
       </li>
       <li>
         <a href="https://github.com/google/sentencepiece" target="_blank" rel="noopener noreferrer">
-          Google SentencePiece
+          Google — SentencePiece
         </a>
       </li>
     </ul>

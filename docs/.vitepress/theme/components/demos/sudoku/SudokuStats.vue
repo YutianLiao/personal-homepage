@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import type { Difficulty } from "./types";
+import { DIFFICULTIES, DIFFICULTY_META } from "./difficulty";
 import { formatTimeShort } from "./composables/useSudokuRecords";
 
 const props = defineProps<{
@@ -8,13 +9,18 @@ const props = defineProps<{
   globalBestMs: number | null;
   averageMs: number | null;
   byDifficulty: Record<Difficulty, number>;
+  bestByDifficulty: Partial<Record<Difficulty, number>>;
+  bankCounts?: Record<string, number>;
 }>();
 
 const rows = computed(() =>
-  (["easy", "medium", "hard", "expert"] as Difficulty[]).map((d) => ({
+  DIFFICULTIES.map((d) => ({
     key: d,
-    label: d.charAt(0).toUpperCase() + d.slice(1),
+    zh: DIFFICULTY_META[d].zh,
+    en: DIFFICULTY_META[d].en,
     count: props.byDifficulty[d] ?? 0,
+    bank: props.bankCounts?.[d] ?? 0,
+    best: props.bestByDifficulty[d] ?? null,
   }))
 );
 
@@ -23,38 +29,34 @@ const maxDiffCount = computed(() =>
 );
 
 function barWidth(count: number) {
-  return `${Math.round((count / maxDiffCount.value) * 100)}%`;
+  if (count === 0) return "0%";
+  return `${Math.max(6, Math.round((count / maxDiffCount.value) * 100))}%`;
 }
 </script>
 
 <template>
   <section class="sudoku-stats" aria-label="个人统计">
-    <p v-if="totalCompleted === 0" class="sudoku-stats__empty site-prose">
-      完成第一局后，这里会汇总你的完成数、最快用时与各难度分布。
+    <p v-if="totalCompleted === 0" class="sudoku-empty-note">
+      完成第一局后，这里会自动统计你的累计解出题数、个人最快、平均最佳与四档难度分布。
     </p>
 
-    <div class="sudoku-stats__metrics">
-      <article class="sudoku-stats__metric sudoku-stats__metric--primary">
-        <span class="sudoku-stats__metric-label">完成</span>
-        <span class="sudoku-stats__metric-value">{{ totalCompleted }}</span>
-        <span class="sudoku-stats__metric-unit">题</span>
-      </article>
-      <article class="sudoku-stats__metric">
-        <span class="sudoku-stats__metric-label">最快</span>
-        <span class="sudoku-stats__metric-value">
-          {{ globalBestMs != null ? formatTimeShort(globalBestMs) : "—" }}
-        </span>
-      </article>
-      <article class="sudoku-stats__metric">
-        <span class="sudoku-stats__metric-label">平均最佳</span>
-        <span class="sudoku-stats__metric-value">
-          {{ averageMs != null ? formatTimeShort(averageMs) : "—" }}
-        </span>
-      </article>
-    </div>
+    <dl class="sudoku-stats__metrics">
+      <div class="sudoku-stats__metric sudoku-stats__metric--primary">
+        <dt>累计完成</dt>
+        <dd>{{ totalCompleted }}<small>题</small></dd>
+      </div>
+      <div class="sudoku-stats__metric">
+        <dt>全局最快</dt>
+        <dd>{{ globalBestMs != null ? formatTimeShort(globalBestMs) : "—" }}</dd>
+      </div>
+      <div class="sudoku-stats__metric">
+        <dt>平均最佳</dt>
+        <dd>{{ averageMs != null ? formatTimeShort(averageMs) : "—" }}</dd>
+      </div>
+    </dl>
 
     <div class="sudoku-stats__breakdown">
-      <h4 class="sudoku-stats__section-title">难度分布</h4>
+      <h4 class="sudoku-sheet__sub">各难度分布与最快用时</h4>
       <ul class="sudoku-stats__bars">
         <li
           v-for="row in rows"
@@ -63,13 +65,24 @@ function barWidth(count: number) {
           :class="`sudoku-stats__bar-row--${row.key}`"
         >
           <div class="sudoku-stats__bar-head">
-            <span class="sudoku-stats__bar-label">{{ row.label }}</span>
-            <span class="sudoku-stats__bar-count">{{ row.count }}</span>
+            <span class="sudoku-stats__bar-label">
+              <span class="sudoku-badge" :class="`sudoku-badge--${row.key}`">
+                {{ row.zh }}<small>{{ row.en }}</small>
+              </span>
+            </span>
+            <span class="sudoku-stats__bar-meta">
+              <span class="sudoku-stats__bar-best">
+                {{ row.best != null ? `最快 ${formatTimeShort(row.best)}` : "尚无纪录" }}
+              </span>
+              <strong class="sudoku-stats__bar-count">
+                {{ row.count }}<small v-if="row.bank"> / {{ row.bank.toLocaleString() }}</small>
+              </strong>
+            </span>
           </div>
           <div
             class="sudoku-stats__bar-track"
             role="img"
-            :aria-label="`${row.label} ${row.count} 题`"
+            :aria-label="`${row.zh} 已完成 ${row.count} 题`"
           >
             <span class="sudoku-stats__bar-fill" :style="{ width: barWidth(row.count) }" />
           </div>

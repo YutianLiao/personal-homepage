@@ -25,7 +25,16 @@ function readSession(): boolean {
   }
 }
 
+function readGuest(): boolean {
+  try {
+    return sessionStorage.getItem(AUTH_KEY) === GUEST_TOKEN;
+  } catch {
+    return false;
+  }
+}
+
 const authenticated = ref(typeof window !== "undefined" ? readSession() : false);
+const guest = ref(typeof window !== "undefined" ? readGuest() : false);
 
 export function useSudokuAuth() {
   async function login(password: string): Promise<boolean> {
@@ -39,6 +48,7 @@ export function useSudokuAuth() {
       /* ignore */
     }
     authenticated.value = true;
+    guest.value = false;
     return true;
   }
 
@@ -49,6 +59,7 @@ export function useSudokuAuth() {
       /* ignore */
     }
     authenticated.value = true;
+    guest.value = true;
   }
 
   function logout() {
@@ -58,14 +69,17 @@ export function useSudokuAuth() {
       /* ignore */
     }
     authenticated.value = false;
+    guest.value = false;
   }
 
   function refresh() {
     authenticated.value = readSession();
+    guest.value = readGuest();
   }
 
   return {
     authenticated: readonly(authenticated),
+    isGuest: readonly(guest),
     login,
     enterGuestMode,
     logout,

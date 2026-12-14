@@ -11,92 +11,114 @@ const benchmark = computed(
   () => hall.speedRecords.find((r) => r.id === hall.benchmarkId) ?? hall.speedRecords[0]
 );
 
-const gap = computed(() => {
-  if (props.globalBestMs == null || !benchmark.value) return null;
-  const delta = props.globalBestMs - benchmark.value.timeMs;
-  return {
-    delta,
-    ratio: Math.min(1, benchmark.value.timeMs / props.globalBestMs),
-  };
+const titleCounts = computed(() => {
+  const counts = new Map<string, number>();
+  for (const c of hall.champions) {
+    counts.set(c.champion, (counts.get(c.champion) ?? 0) + 1);
+  }
+  return counts;
 });
 
-function formatGap(ms: number) {
-  if (ms <= 0) return "已追平或超越该纪录（注意：难度与赛题不同，仅供趣味对照）";
-  return `还差 ${formatTimeShort(ms)}（注意：难度与赛题不同，仅供趣味对照）`;
-}
+const scaleRows = computed(() => {
+  const items: Array<{ id: string; label: string; sub: string; ms: number; isUser?: boolean }> =
+    hall.speedRecords.map((r) => ({
+      id: r.id,
+      label: r.person,
+      sub: `${r.label} · ${r.year}`,
+      ms: r.timeMs,
+    }));
+  if (props.globalBestMs != null) {
+    items.push({
+      id: "user-best",
+      label: "你的最快",
+      sub: "本机个人最佳纪录",
+      ms: props.globalBestMs,
+      isUser: true,
+    });
+  }
+  items.sort((a, b) => a.ms - b.ms);
+  const maxMs = Math.max(1, ...items.map((x) => x.ms));
+  return items.map((x) => ({
+    ...x,
+    pct: Math.max(8, Math.round((x.ms / maxMs) * 100)),
+  }));
+});
+
+const gapCopy = computed(() => {
+  if (props.globalBestMs == null || !benchmark.value) return null;
+  const delta = props.globalBestMs - benchmark.value.timeMs;
+  if (delta <= 0) {
+    return "已追平或超越该标杆用时（难度与赛题口径不同，仅供趣味对照）。";
+  }
+  return `距 ${benchmark.value.person}（${formatTimeShort(benchmark.value.timeMs)}）还差 ${formatTimeShort(delta)}（难度与赛题不同，仅供趣味对照）。`;
+});
 </script>
 
 <template>
-  <section class="sudoku-hof sudoku-demo__panel" aria-label="名人堂">
-    <h3 class="sudoku-demo__panel-title sudoku-hof__title">
-      <span class="sudoku-hof__trophy" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path
-            d="M7 4h10v3c0 2.2-1.5 4.1-3.6 4.6L12 22l-1.4-10.4C8.5 11.1 7 9.2 7 7V4Z"
-            stroke="currentColor"
-            stroke-width="1.5"
-            stroke-linejoin="round"
-          />
-          <path
-            d="M5 4H3v1.5c0 1.7 1.2 3.1 2.8 3.4M19 4h2v1.5c0 1.7-1.2 3.1-2.8 3.4"
-            stroke="currentColor"
-            stroke-width="1.5"
-            stroke-linecap="round"
-          />
-          <path d="M9 7h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
-        </svg>
-      </span>
-      Hall of Fame
-    </h3>
-
-    <div class="sudoku-hof__gap" aria-live="polite">
-      <p class="sudoku-demo__label">与世锦赛纪录的差距</p>
-      <template v-if="gap && benchmark">
-        <p class="sudoku-hof__gap-text site-prose">
-          你的最快 <strong>{{ formatTimeShort(globalBestMs!) }}</strong>，
-          距 {{ benchmark.person }}（{{ benchmark.label }} ·
-          {{ formatTimeShort(benchmark.timeMs) }}）{{ formatGap(gap.delta) }}。
-        </p>
-        <div class="sudoku-hof__bar" role="img" :aria-label="`相对进度 ${Math.round(gap.ratio * 100)}%`">
-          <span class="sudoku-hof__bar-fill" :style="{ width: `${gap.ratio * 100}%` }" />
-        </div>
-      </template>
-      <p v-else class="sudoku-hof__gap-text site-prose">
-        完成第一题后，这里会对比你与王诗瑶 2018 世锦赛纪录（54.44s）的差距。
+  <section class="sudoku-hof" aria-label="世界数独名人堂">
+    <div class="sudoku-hof__hero">
+      <p class="sudoku-eyebrow">World Benchmark</p>
+      <p v-if="gapCopy" class="sudoku-hof__summary">
+        你的个人最快 <strong>{{ formatTimeShort(globalBestMs!) }}</strong>，{{ gapCopy }}
       </p>
+      <p v-else class="sudoku-hof__summary">
+        完成第一局后，你的个人最佳用时将自动加入下方标尺，与王诗瑶 2018 世锦赛纪录（54.44s）及吉尼斯标杆并排对照。
+      </p>
+
+      <ul class="sudoku-hof__scale" aria-label="用时标尺对比">
+        <li
+          v-for="row in scaleRows"
+          :key="row.id"
+          class="sudoku-hof__scale-row"
+          :class="{ 'is-user': row.isUser }"
+        >
+          <div class="sudoku-hof__scale-meta">
+            <strong>{{ row.label }}</strong>
+            <span>{{ row.sub }}</span>
+          </div>
+          <div class="sudoku-hof__scale-track">
+            <span class="sudoku-hof__scale-fill" :style="{ width: `${row.pct}%` }" />
+          </div>
+          <span class="sudoku-hof__scale-time">{{ formatTimeShort(row.ms) }}</span>
+        </li>
+      </ul>
     </div>
 
-    <h4 class="sudoku-hof__sub">官方历史最佳</h4>
-    <ul class="sudoku-hof__records">
-      <li v-for="r in hall.speedRecords" :key="r.id">
-        <span class="sudoku-hof__records-time">{{ formatTimeShort(r.timeMs) }}</span>
-        <span class="sudoku-hof__records-body">
-          <strong>{{ r.person }}</strong> · {{ r.label }}
-          <em>{{ r.year }} · {{ r.location }}</em>
-        </span>
-      </li>
+    <div class="sudoku-hof__section">
+      <h4 class="sudoku-sheet__sub">WSC 历届世界冠军（2006–2025）</h4>
+      <div class="sudoku-table-wrap">
+        <table class="sudoku-table">
+          <thead>
+            <tr>
+              <th scope="col">年份</th>
+              <th scope="col">冠军</th>
+              <th scope="col">举办地</th>
+              <th scope="col">代表国家 / 地区</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="c in hall.champions" :key="c.year">
+              <td class="is-mono">{{ c.year }}</td>
+              <td>
+                <strong>{{ c.champion }}</strong>
+                <span
+                  v-if="(titleCounts.get(c.champion) ?? 0) >= 2"
+                  class="sudoku-hof__titles"
+                  :title="`共夺得 ${titleCounts.get(c.champion)} 届个人冠军`"
+                >
+                  {{ titleCounts.get(c.champion) }}×
+                </span>
+              </td>
+              <td>{{ c.location }}</td>
+              <td>{{ c.country }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <ul v-if="hall.notes?.length" class="sudoku-hof__notes">
+      <li v-for="note in hall.notes" :key="note">{{ note }}</li>
     </ul>
-
-    <h4 class="sudoku-hof__sub">WSC 历届冠军</h4>
-    <div class="sudoku-hof__table-wrap">
-      <table class="sudoku-hof__table">
-        <thead>
-          <tr>
-            <th>年</th>
-            <th>冠军</th>
-            <th>地点</th>
-            <th>国籍</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="c in hall.champions" :key="c.year">
-            <td>{{ c.year }}</td>
-            <td>{{ c.champion }}</td>
-            <td>{{ c.location }}</td>
-            <td>{{ c.country }}</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
   </section>
 </template>

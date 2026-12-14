@@ -75,7 +75,9 @@ function kindFor(piece: string): Token["kind"] {
 
 function viterbiSegment(text: string): string[] {
   if (!text) return [];
-  const n = text.length;
+  // Iterate by code point so emoji / astral chars are never split into surrogate halves.
+  const units = Array.from(text);
+  const n = units.length;
   const dp = new Array<number>(n + 1).fill(-Infinity);
   const back: Array<{ prev: number; piece: string } | null> = new Array(n + 1).fill(null);
   dp[0] = 0;
@@ -84,7 +86,7 @@ function viterbiSegment(text: string): string[] {
     if (dp[i] === -Infinity) continue;
     const maxLen = Math.min(MAX_PIECE, n - i);
     for (let len = 1; len <= maxLen; len++) {
-      const piece = text.slice(i, i + len);
+      const piece = units.slice(i, i + len).join("");
       let logp = VOCAB.get(piece);
       if (logp === undefined) {
         if (len > 1) continue;
@@ -100,7 +102,7 @@ function viterbiSegment(text: string): string[] {
   }
 
   if (dp[n] === -Infinity || !back[n]) {
-    return [...text];
+    return units;
   }
 
   const pieces: string[] = [];
@@ -126,9 +128,9 @@ export const unigramTokenizer: TokenizerModule = {
   },
   tokenize(text: string): Token[] {
     const pieces = viterbiSegment(text);
-    return pieces.map((piece, idx) => ({
+    return pieces.map((piece) => ({
       text: piece,
-      id: PIECE_IDS.get(piece) ?? 9000 + idx,
+      id: PIECE_IDS.get(piece),
       kind: kindFor(piece),
       display: vis(piece)
     }));

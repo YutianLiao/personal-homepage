@@ -24,6 +24,41 @@ export interface TokenizerMeta {
   refs?: TokenizerRef[];
 }
 
+export type GranularityTier = "byte" | "char" | "subword" | "word";
+
+export type TokenizerViewMode = "text" | "chips" | "ids";
+export type TokenizerColorMode = "boundary" | "kind";
+
+export interface TokenizerExperiment {
+  text?: string;
+  sampleId?: string;
+  algorithmId?: string;
+  bpeEncodingId?: BpeEncodingId;
+  viewMode?: TokenizerViewMode;
+  colorMode?: TokenizerColorMode;
+}
+
+/** Card / chart metadata shown before an algorithm module is loaded. */
+export interface TokenizerCardMeta {
+  id: string;
+  /** Latin display name, e.g. "BPE". */
+  name: string;
+  /** Short Chinese descriptor, e.g. "字节对编码". */
+  label: string;
+  family: "字节级" | "字符级" | "子词" | "词级";
+  tier: GranularityTier;
+  /** One-line core idea shown in headers and quick summaries. */
+  tagline: string;
+  /** Representative models / usage. */
+  models: string;
+  /** Vocabulary size label. */
+  vocab: string;
+  /** Inference complexity (plain text). */
+  complexity: string;
+  /** Requires downloading an external vocabulary before first use. */
+  needsVocab?: boolean;
+}
+
 export interface VocabLoadProgress {
   /** 0–100 */
   progress: number;

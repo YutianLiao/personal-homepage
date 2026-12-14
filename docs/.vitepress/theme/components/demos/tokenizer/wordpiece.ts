@@ -8,19 +8,25 @@ let idToToken: string[] | null = null;
 const UNK = "[UNK]";
 const MAX_CHAR = 200;
 
+const HAN = /\p{Script=Han}/u;
+const WORD_CHAR = /[\p{L}\p{N}]/u;
+
+/** BERT BasicTokenizer: split on whitespace / punctuation, isolate CJK ideographs, lowercase. */
 function basicTokenize(text: string): string[] {
+  // Iterate by code point so emoji / astral chars are never split into surrogate halves.
+  const chars = Array.from(text);
   const tokens: string[] = [];
   let i = 0;
-  while (i < text.length) {
-    const ch = text[i];
-    if (/\s/.test(ch)) {
+  while (i < chars.length) {
+    const ch = chars[i];
+    if (/\s/u.test(ch)) {
       i += 1;
       continue;
     }
-    if (/[\p{L}\p{N}]/u.test(ch)) {
+    if (WORD_CHAR.test(ch) && !HAN.test(ch)) {
       let j = i + 1;
-      while (j < text.length && /[\p{L}\p{N}]/u.test(text[j])) j += 1;
-      tokens.push(text.slice(i, j).toLowerCase());
+      while (j < chars.length && WORD_CHAR.test(chars[j]) && !HAN.test(chars[j])) j += 1;
+      tokens.push(chars.slice(i, j).join("").toLowerCase());
       i = j;
       continue;
     }
@@ -128,8 +134,12 @@ export const wordpieceTokenizer: TokenizerModule = {
     const basic = basicTokenize(text);
     const result: Token[] = [];
     for (const raw of basic) {
-      if (raw.length === 1 && !/[\p{L}\p{N}]/u.test(raw)) {
+      if (Array.from(raw).length === 1 && !WORD_CHAR.test(raw)) {
         const id = vocabToId.get(raw);
+        if (id === undefined) {
+          result.push({ text: UNK, id: vocabToId.get(UNK), kind: "special", display: UNK });
+          continue;
+        }
         result.push({
           text: raw,
           id,

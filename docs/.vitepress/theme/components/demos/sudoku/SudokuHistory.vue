@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { ref } from "vue";
-import type { CompletionHistoryEntry } from "./types";
+import { computed, ref } from "vue";
+import type { CompletionHistoryEntry, Difficulty } from "./types";
 import type { SudokuStorageMode } from "./composables/sudoku-storage";
+import { DIFFICULTIES, DIFFICULTY_META } from "./difficulty";
 import { formatDurationHuman, formatStartTime } from "./composables/useSudokuRecords";
 
 const props = defineProps<{
@@ -22,9 +23,16 @@ const emit = defineEmits<{
 
 const importInput = ref<HTMLInputElement | null>(null);
 const importMode = ref<"replace" | "merge">("merge");
+const filterDiff = ref<Difficulty | "all">("all");
 
-function diffLabel(d: string) {
-  return d.charAt(0).toUpperCase() + d.slice(1);
+const filteredEntries = computed(() =>
+  filterDiff.value === "all"
+    ? props.entries
+    : props.entries.filter((e) => e.difficulty === filterDiff.value)
+);
+
+function diffMeta(d: Difficulty) {
+  return DIFFICULTY_META[d] ?? { zh: d, en: d };
 }
 
 function openImport(mode: "replace" | "merge") {
@@ -41,33 +49,44 @@ function onImportChange(e: Event) {
 </script>
 
 <template>
-  <section class="sudoku-history" aria-label="历史记录">
+  <section class="sudoku-history" aria-label="历史记录与数据备份">
     <div class="sudoku-history__storage">
-      <h4 class="sudoku-history__storage-title">数据存储</h4>
-      <p class="sudoku-history__storage-copy site-prose">
-        默认保存在本浏览器。可绑定本地 JSON 文件（放在 iCloud / Dropbox 等同步文件夹内即可跨设备自动覆盖同步）。
-      </p>
-      <p class="sudoku-history__storage-status">
-        <span class="sudoku-demo__label">当前模式</span>
-        {{ storageMode === "file" ? `文件同步${linkedFileName ? ` · ${linkedFileName}` : ""}` : "仅本地浏览器" }}
+      <div class="sudoku-history__storage-head">
+        <h4 class="sudoku-sheet__sub">数据存储与跨设备同步</h4>
+        <span class="sudoku-history__mode-pill" :class="{ 'is-file': storageMode === 'file' }">
+          {{ storageMode === "file" ? `文件同步${linkedFileName ? ` · ${linkedFileName}` : ""}` : "本地浏览器存储" }}
+        </span>
+      </div>
+      <p class="sudoku-history__storage-copy">
+        成绩默认保存在当前浏览器的本地存储中。你也可以导出 JSON 备份，或在 Chrome / Edge 中绑定 iCloud、Dropbox 目录下的 JSON 文件自动同步。
       </p>
       <p v-if="storageMessage" class="sudoku-history__storage-msg" role="status">{{ storageMessage }}</p>
       <div class="sudoku-history__storage-actions">
         <template v-if="supportsFileSync">
-          <button type="button" class="sudoku-lobby__btn" @click="emit('bindFile')">绑定已有文件</button>
-          <button type="button" class="sudoku-lobby__btn" @click="emit('bindNew')">新建同步文件</button>
+          <button type="button" class="sudoku-btn sudoku-btn--ghost sudoku-btn--sm" @click="emit('bindFile')">
+            绑定已有文件
+          </button>
+          <button type="button" class="sudoku-btn sudoku-btn--ghost sudoku-btn--sm" @click="emit('bindNew')">
+            新建同步文件
+          </button>
           <button
             v-if="storageMode === 'file'"
             type="button"
-            class="sudoku-lobby__btn"
+            class="sudoku-btn sudoku-btn--ghost sudoku-btn--sm"
             @click="emit('unbind')"
           >
             解除绑定
           </button>
         </template>
-        <button type="button" class="sudoku-lobby__btn" @click="emit('exportData')">导出备份</button>
-        <button type="button" class="sudoku-lobby__btn" @click="openImport('merge')">合并导入</button>
-        <button type="button" class="sudoku-lobby__btn" @click="openImport('replace')">覆盖导入</button>
+        <button type="button" class="sudoku-btn sudoku-btn--ghost sudoku-btn--sm" @click="emit('exportData')">
+          导出 JSON 备份
+        </button>
+        <button type="button" class="sudoku-btn sudoku-btn--ghost sudoku-btn--sm" @click="openImport('merge')">
+          合并导入
+        </button>
+        <button type="button" class="sudoku-btn sudoku-btn--ghost sudoku-btn--sm" @click="openImport('replace')">
+          覆盖导入
+        </button>
       </div>
       <input
         ref="importInput"
@@ -80,24 +99,56 @@ function onImportChange(e: Event) {
       />
     </div>
 
-    <h4 class="sudoku-history__list-title">完成记录</h4>
-    <p v-if="entries.length === 0" class="sudoku-history__empty site-prose">
-      成功提交第一局后，这里会记录每次挑战的开始时间、用时与难度。
+    <div class="sudoku-history__list-head">
+      <h4 class="sudoku-sheet__sub">
+        完成记录<span v-if="entries.length" class="sudoku-history__count">（{{ filteredEntries.length }}）</span>
+      </h4>
+      <div v-if="entries.length" class="sudoku-history__filters" role="group" aria-label="按难度筛选">
+        <button
+          type="button"
+          class="sudoku-filter-chip"
+          :class="{ 'is-active': filterDiff === 'all' }"
+          @click="filterDiff = 'all'"
+        >
+          全部
+        </button>
+        <button
+          v-for="d in DIFFICULTIES"
+          :key="d"
+          type="button"
+          class="sudoku-filter-chip"
+          :class="{ 'is-active': filterDiff === d }"
+          @click="filterDiff = d"
+        >
+          {{ DIFFICULTY_META[d].zh }}
+        </button>
+      </div>
+    </div>
+
+    <p v-if="entries.length === 0" class="sudoku-empty-note">
+      成功提交第一局后，这里会记录每次挑战的开始时间、用时与难度等级。
     </p>
-    <div v-else class="sudoku-history__table-wrap">
-      <table class="sudoku-history__table">
+    <p v-else-if="filteredEntries.length === 0" class="sudoku-empty-note">
+      当前难度下还没有完成记录。
+    </p>
+    <div v-else class="sudoku-table-wrap">
+      <table class="sudoku-table">
         <thead>
           <tr>
-            <th>开始时间</th>
-            <th>用时</th>
-            <th>难度</th>
+            <th scope="col">开始时间</th>
+            <th scope="col">用时</th>
+            <th scope="col">难度</th>
           </tr>
         </thead>
         <tbody>
-          <tr v-for="row in entries" :key="row.id">
+          <tr v-for="row in filteredEntries" :key="row.id">
             <td>{{ formatStartTime(row.startedAt) }}</td>
-            <td>{{ formatDurationHuman(row.durationMs) }}</td>
-            <td>{{ diffLabel(row.difficulty) }}</td>
+            <td class="is-mono">{{ formatDurationHuman(row.durationMs) }}</td>
+            <td>
+              <span class="sudoku-badge" :class="`sudoku-badge--${row.difficulty}`">
+                {{ diffMeta(row.difficulty).zh }}
+              </span>
+            </td>
           </tr>
         </tbody>
       </table>

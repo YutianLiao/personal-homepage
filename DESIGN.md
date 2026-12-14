@@ -31,7 +31,7 @@
 | `1024px – 1259px` | 隐藏张载装饰保证顶栏宽松单行；保留 4 列顶栏与右侧 **On this page** + 科学家素描 |
 | `960px – 1023px` | 保留桌面顶栏；文档页退化为清爽单栏阅读，隐藏右栏大纲与首页右侧水印 |
 | `< 960px` | 切换清爽 Flex 顶栏 + 原生 `VPNavScreen` 纸面抽屉菜单（`GalleryNavGroup` 自动渲染分组子链）；Gallery `<768px` 退化为单列大卡片；首页 Timeline `<640px` 改为上下排版 |
-| **重工作台** | Knowledge Planet 在宽屏三栏展示、`<900px` 左右栏折叠为轻轨并在展开时以磨砂抽屉覆盖星图；Tokenizer `<920px` 上下堆叠；Sudoku `<1080px` 隐藏两侧素描、`<640px` 棋盘格自适应缩放 |
+| **重工作台** | Knowledge Planet 在宽屏三栏展示、`<900px` 左右栏折叠为轻轨并在展开时以磨砂抽屉覆盖星图；Tokenizer `<960px` 单栏堆叠；Sudoku `<900px` 棋盘与控制面板上下堆叠、`<640px` 数字盘切换为单行 9 键条 |
 
 全站所有页面统一使用「外层 `padding-inline: var(--site-gutter)` + 内层 `max-width: var(--site-page-max); margin-inline: auto;`」基准线，保证顶栏、Hero、正文与右栏在任意桌面宽度下精准对齐。
 

@@ -154,6 +154,17 @@ export function useSudokuRecords() {
     return out;
   });
 
+  const bestByDifficulty = computed(() => {
+    const out: Partial<Record<Difficulty, number>> = {};
+    for (const r of records.value) {
+      const cur = out[r.difficulty];
+      if (cur === undefined || r.bestTimeMs < cur) {
+        out[r.difficulty] = r.bestTimeMs;
+      }
+    }
+    return out;
+  });
+
   function getRecord(puzzleId: string): PuzzleRecord | null {
     return recordsMap.value[puzzleId] ?? null;
   }
@@ -262,6 +273,7 @@ export function useSudokuRecords() {
     globalBestMs,
     averageMs,
     byDifficulty,
+    bestByDifficulty,
     storageMode: readonly(storageMode),
     linkedFileName: readonly(linkedFileName),
     storageMessage: readonly(storageMessage),

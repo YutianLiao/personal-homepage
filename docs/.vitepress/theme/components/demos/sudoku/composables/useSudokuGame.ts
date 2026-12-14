@@ -31,14 +31,37 @@ export function useSudokuGame() {
   const submitEmpty = ref<Set<number>>(new Set());
 
   const undo = new UndoStack(50);
+  /** UndoStack is a plain class; mirror its depth in a ref so `canUndo` stays reactive. */
+  const undoDepth = ref(0);
+
+  function syncUndoDepth() {
+    undoDepth.value = undo.size;
+  }
 
   const conflicts = computed(() => getAllConflictSet(values.value));
+  const conflictCount = computed(() => conflicts.value.size);
   const related = computed(() => {
     if (selected.value < 0) return new Set<number>();
     return new Set(relatedIndices(selected.value));
   });
   const selectedDigit = computed(() => values.value[selected.value] || 0);
-  const canUndo = computed(() => undo.canUndo);
+  const selectedCoord = computed(() => {
+    if (selected.value < 0) return "—";
+    const r = Math.floor(selected.value / 9) + 1;
+    const c = (selected.value % 9) + 1;
+    return `R${r} · C${c}`;
+  });
+  const canUndo = computed(() => undoDepth.value > 0);
+  /** Filled cells (givens + entries), 0–81. */
+  const filledCount = computed(() => values.value.filter((v) => v !== 0).length);
+  /** remaining[d] = how many more of digit d can still be placed (index 1–9). */
+  const remaining = computed(() => {
+    const counts = [0, 9, 9, 9, 9, 9, 9, 9, 9, 9];
+    for (const v of values.value) {
+      if (v >= 1 && v <= 9) counts[v] = Math.max(0, counts[v] - 1);
+    }
+    return counts;
+  });
   const locked = computed(() => finished.value || failed.value);
   const isPlaying = computed(() => !!puzzle.value && !finished.value && !failed.value);
 
@@ -62,6 +85,7 @@ export function useSudokuGame() {
     isRepeat.value = false;
     clearSubmitMarks();
     undo.clear();
+    syncUndoDepth();
   }
 
   function start(p: PuzzleFull, repeat = false) {
@@ -85,6 +109,7 @@ export function useSudokuGame() {
 
   function pushUndo() {
     undo.push(values.value, notes.value);
+    syncUndoDepth();
   }
 
   function applyDigit(digit: Digit | 0) {
@@ -122,6 +147,7 @@ export function useSudokuGame() {
   function undoMove() {
     if (!undo.canUndo || locked.value) return;
     const snap = undo.pop();
+    syncUndoDepth();
     if (!snap) return;
     const restored = restoreBoard(snap);
     values.value = restored.values;
@@ -159,6 +185,15 @@ export function useSudokuGame() {
     selected.value = nr * 9 + nc;
   }
 
+  function selectFirstEmpty(): boolean {
+    const idx = values.value.findIndex((v) => v === 0);
+    if (idx >= 0) {
+      selected.value = idx;
+      return true;
+    }
+    return false;
+  }
+
   function selectCell(i: number) {
     if (locked.value) return;
     selected.value = i;
@@ -190,9 +225,13 @@ export function useSudokuGame() {
     submitEmpty,
     locked,
     conflicts,
+    conflictCount,
     related,
     selectedDigit,
+    selectedCoord,
     canUndo,
+    filledCount,
+    remaining,
     isPlaying,
     start,
     reset,
@@ -202,6 +241,7 @@ export function useSudokuGame() {
     erase,
     undoMove,
     moveSelection,
+    selectFirstEmpty,
     selectCell,
     toggleNoteMode,
   };
