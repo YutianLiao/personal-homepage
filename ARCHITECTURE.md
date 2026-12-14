@@ -22,7 +22,9 @@ personal-homepage/
 │   ├── knowledge-planet.mjs         # 知识点增删 / Fibonacci 球面坐标维护
 │   ├── prepare-sudoku-puzzles.mjs   # 数独题库分片生成
 │   ├── verify-site.mjs              # 全站配置 / 内链 / 资产 / 私有引用门禁
-│   └── tests/site-plugins.test.mjs  # 数学公式 / KaTeX / Mermaid / 路由单测
+│   └── tests/
+│       ├── site-plugins.test.mjs    # 数学公式 / KaTeX / Mermaid / 路由单测
+│       └── dist-smoke.test.mjs      # dist 产物预算 / SSR / SVG / 卫生冒烟测试
 └── docs/
     ├── .vitepress/
     │   ├── config.ts                # 站点配置、构建期插件与 SEO/Sitemap
@@ -51,7 +53,7 @@ personal-homepage/
     │   ├── images/                  # 压缩 WebP 照片
     │   └── data/knowledge-planet.json # 构建同步产物（gitignore）
     ├── hello-agent/ & my-notes/     # 构建同步产物（gitignore，本地只读）
-    ├── interest-journey/ / collections/ / demos/ / blog/
+    ├── interest-journey/ / learning/ / collections/ / demos/ / blog/
     └── index.md / cv.md / miscellaneous.md
 ```
 
@@ -59,8 +61,8 @@ personal-homepage/
 
 ### 1. 零冗余首屏与构建期渲染管线
 - **去默认 Inter 字体**：主题继承 `vitepress/theme-without-fonts`，消除 14 个（652 KB）未使用 Inter 字体与无用 preload。
-- **自托管可变拉丁字体 + 非阻塞中文增强**：`styles/fonts.css` 自托管 `Source Serif 4 Variable` / `Source Sans 3 Variable`（仅 latin / latin-ext，~156 KB）；中文 Noto 字体在 `config.ts` 以 `preload + onload` 异步非阻塞加载。
-- **构建期 KaTeX + woff2 裁剪**：`markdown/katexPlugin.ts` 在构建期输出 `htmlAndMathml`（包裹 `v-pre` 跳过客户端水合），`katexWoff2OnlyPlugin` 自动剥离 `.woff`/`.ttf` 仅留 19 个 `.woff2`（292 KB），浏览器仅在含公式页面按需下载。
+- **自托管可变拉丁字体 + 非阻塞中文增强**：`styles/fonts.css` 自托管 `Source Serif 4 Variable` / `Source Sans 3 Variable`（仅 latin / latin-ext，共 8 个 `.woff2`、~358 KB）；中文 Noto 字体在 `config.ts` 以 `preload + onload` 异步非阻塞加载。
+- **构建期 KaTeX + woff2 裁剪**：`markdown/katexPlugin.ts` 在构建期输出 `htmlAndMathml`（包裹 `v-pre` 跳过客户端水合），`katexWoff2OnlyPlugin` 自动剥离 `.woff`/`.ttf` 仅留 19 个 `.woff2`（~250 KB），浏览器仅在含公式页面按需下载。
 - **构建期 Mermaid SVG**：`markdown/mermaidSvg.ts` 在构建期将流程图直接编译为使用 `--site-*` token 的语义化内联 SVG，客户端零 Mermaid / Cytoscape / KaTeX JS。
 - **单层异步工作台**：`theme/index.ts` 直接通过 `createAsyncDemo(...)` 懒加载 `TokenizerDemo.vue`、`SudokuDemo.vue` 与 `KnowledgePlanet.vue`（配 `AsyncLoadingPlaceholder`），其专属 CSS 隔离在异步 chunk 内。
 
@@ -81,8 +83,9 @@ personal-homepage/
 | --- | --- |
 | `npm run dev` | 开发服务器（自动同步 + 实时监听 `learning/` 与知识星球 JSON） |
 | `npm run typecheck` | 运行 `vue-tsc --noEmit` 严格类型检查 |
-| `npm run test` | 运行 `node --test scripts/tests/*.test.mjs` 单元测试 |
+| `npm run test` | 运行 `node --test scripts/tests/site-plugins.test.mjs` 插件与路由单测 |
 | `npm run check` | 全量门禁：`prebuild` + `typecheck` + `test` + `verify-site.mjs`（CI 必跑） |
 | `npm run build` | 生产构建并生成 `sitemap.xml` |
+| `npm run test:dist` | 运行构建产物冒烟测试（`dist-smoke.test.mjs`，CI 构建后必跑） |
 | `npm run build:pages` / `preview:pages` | 模拟 GitHub Pages `/personal-homepage/` 子路径构建与预览 |
 | `npm run kp:add` / `kp:remove` / `kp:redistribute` | 维护 Knowledge Planet 知识点与球面坐标 |

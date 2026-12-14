@@ -35,11 +35,11 @@
 **场景：** 大改一轮之后，或隔很久再回来，想确认仓库干净、文档=现状、无明显逻辑洞，并判断 skill 要不要跟着改。
 
 ```text
-{SKILL} 我需要你参考这个 skill，做一次全量审视（先读 ARCHITECTURE / README / PAGE_CHECKLIST / DESIGN / WRITING_CONVENTIONS，再动手）：
+{SKILL} 我需要你参考这个 skill，做一次全量审视（先读 AGENTS / ARCHITECTURE / README / PAGE_CHECKLIST / DESIGN / WRITING_CONVENTIONS，再动手）：
 
 1. 审视全部项目内容，删除现在不在页面使用或者显示的文件和脚本，要求整个项目不存在历史遗留文件（注意：只删真正无引用的；构建产物目录不要当「源」去手改，该清的用脚本再生）
 2. 审视全部项目文档，删除历史遗留的记录，保证文档就是目前项目的写照（没有过时步骤、已删路由、失效命令）
-3. 按照目前项目更新全部文档（含 PAGE_CHECKLIST 路由列表；若扫了 git 则推进游标）
+3. 按照目前项目更新全部文档（含 PAGE_CHECKLIST 待目视确认项；若扫了 git 则推进游标）
 4. 审视全部项目，查看是否有不符合逻辑的问题没有修复；先列出再改，不确定的标出来问我
 5. 最后，查看这个 skill 是否要更新（仅当「加页面/校对的流程」变了才改 SKILL.md；日常增删单页不要改 skill）
 
@@ -53,15 +53,14 @@
 **场景：** 已经改完代码，或只想记账/扫 git，不扩 scope 改别的文件。
 
 ```text
-{SKILL} 我需要你参考这个 skill 里「PAGE_CHECKLIST」一节，只更新 PAGE_CHECKLIST.md，不要改业务代码或其他文档（除非清单本身缺路由条目）：
+{SKILL} 我需要你参考这个 skill 里「PAGE_CHECKLIST」一节，只更新 PAGE_CHECKLIST.md，不要改业务代码或其他文档：
 
 1. 读清单顶部「Git 检查游标」
 2. 跑 git log / git diff：从「已检查到」到 HEAD，并检查未提交改动
-3. 把新改动写成「待校对」要点：
-   - 通用布局 / 全站 chrome → 只写「通用布局」一节（不要把下面各页全部取消勾选）
-   - 单页内容或专属改动 → 写到对应路由下，该项改回 [ ]
-4. 增删了页面则同步路由条目；新页默认 [ ]
-5. 记完后把游标推进到当前 HEAD（填 commit / hash / 说明 / 今天日期）
+3. 把需要目视确认的新改动写入「待目视确认项」：
+   - 通用布局 / 全站 chrome → 只更新「通用布局与排版美学」一项（不要把其他无关项全部取消勾选）
+   - 单页内容或专属改动 → 追加或将对应主题/路由项改回 [ ]
+4. 记完后把游标推进到当前 HEAD（填 commit / 完整 40 位 hash / 今天日期）
 
 汇报：扫了哪些 commit、写了哪些待校对要点、游标新值。
 ```
@@ -76,10 +75,10 @@
 {SKILL} 参考 PAGE_CHECKLIST 规则，把下列项标为已校对（今天日期 YYYY-MM-DD），可清空已完成的「待校对」要点或留一行极短归档。不要改页面代码。
 
 要勾选的项：
-- 通用布局：是 / 否
-- 路由：{例如 /cv 、/demos/tokenizer/ 、/interest-journey/knowledge-planet}
+- 通用布局与排版美学：是 / 否
+- 主题 / 路由：{例如 CV (`/cv`)、Tokenizer (`/demos/tokenizer/`)、Knowledge Planet}
 
-格式示例：- [x] /cv （2026-07-25）
+格式示例：- [x] **CV (`/cv`)**（2026-12-14）：视觉与交互验收通过
 ```
 
 ---
@@ -96,7 +95,7 @@
 - 要点内容：{一句话或大纲}
 - 若需 Gallery：{要/不要；截图是否稍后我自己补}
 
-按 skill 完成注册、导航/内链、构建同步，走收尾清单；更新 PAGE_CHECKLIST（新路由 [ ] + 待校对要点）；通用 chrome 没动就不要动「通用布局」节。
+按 skill 完成注册、导航/内链、构建同步，走收尾清单（含 `npm run check && npm run build && npm run test:dist`）；在 PAGE_CHECKLIST 追加本轮待目视确认项（`[ ]`）；通用 chrome 没动就不要动「通用布局与排版美学」项。
 最后告诉我本地预览路径。
 ```
 
@@ -111,9 +110,9 @@
 
 - 路由：{例如 /hello-agent/01-math-foundations/01-neural-networks}
 - 要改什么：{…}
-- 不要动：{例如全站 custom.css / 其他页面}
+- 不要动：{例如全站 tokens.css / styles/*.css / 其他页面}
 
-Learning 改完跑 build:learning-modules；KP 数据用脚本。收尾更新 PAGE_CHECKLIST 对应路由（改回 [ ] + 待校对要点）。除非本次也改了全站 chrome，否则不要写「通用布局」。
+Learning 改完跑 build:learning-modules（或 dev 实时同步）；KP 数据用脚本。收尾更新 PAGE_CHECKLIST 对应待目视项（`[ ]`）。除非本次也改了全站 chrome，否则不要改「通用布局与排版美学」项。
 ```
 
 ---
@@ -128,7 +127,7 @@ Learning 改完跑 build:learning-modules；KP 数据用脚本。收尾更新 PA
 - 路由：{…}
 - 是否同时删仅该页使用的 decorative / gallery 截图：{是/否}
 
-要求：内容源 + 注册 + 导航 + 内链 + PAGE_CHECKLIST 条目一并清理；全局搜死链；Learning 走构建脚本清产物。删前先列出将删除的路径让我确认，我回复确认后再删。
+要求：内容源 + 注册 + 导航 + 内链 + PAGE_CHECKLIST 对应待确认项（若有）一并清理；全局搜死链；Learning 走构建脚本清产物。删前先列出将删除的路径让我确认，我回复确认后再删。
 ```
 
 ---
@@ -150,7 +149,7 @@ Learning 改完跑 build:learning-modules；KP 数据用脚本。收尾更新 PA
 
 ## 8. 通用布局 / UI chrome
 
-**场景：** 顶栏、张载、GitHub / On this page 共线、tokens、sticky、全站 custom.css——影响多页，但清单只记「通用布局」。
+**场景：** 顶栏、张载、GitHub / On this page 共线、tokens、sticky、全站 `styles/*.css`——影响多页，但清单只记「通用布局与排版美学」。
 
 ```text
 {SKILL} 我需要你参考这个 skill，只处理通用布局 / 全站 chrome：
@@ -159,7 +158,7 @@ Learning 改完跑 build:learning-modules；KP 数据用脚本。收尾更新 PA
 - 相关文件优先：tokens.css、custom.css、styles/*.css、Layout.vue、顶栏相关组件；不要顺手改各页 Markdown 正文
 
 改完：
-1. PAGE_CHECKLIST「通用布局」改回 [ ] 并写待校对要点（不要把下面各页全部取消勾选）
+1. PAGE_CHECKLIST「通用布局与排版美学」改回 [ ] 并写待目视要点（不要把其他无关项全部取消勾选）
 2. 若你扫了 git，推进游标
 3. 用通俗中文说明改了什么、我该打开哪些页目视
 ```
@@ -210,4 +209,4 @@ Learning 改完跑 build:learning-modules；KP 数据用脚本。收尾更新 PA
 - **大扫除前先收窄：** 若只怀疑文档过时，可先跑 [9] 或 [2]，不必上 [1]。
 - **Prompt 里写清「不要做的事」** 比写「要做的事」更能省 token（例如「不要改 Demo」「不要更新 skill」）。
 
-维护本文件：新增高频任务时加一节即可；不必把具体页面列表抄进来（列表在 `PAGE_CHECKLIST.md`）。
+维护本文件：新增高频任务时加一节即可；不必把具体页面列表抄进来（全站路由覆盖由 `verify-site.mjs` 自动校验，分区注册源见 `gallery-sections.ts` 与 `learning-modules.json`）。

@@ -44,26 +44,26 @@
   --site-serif: "Source Serif 4 Variable", "Source Serif 4", "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
   --site-sans: "Source Sans 3 Variable", "Source Sans 3", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
   --site-display-font: "Source Serif 4 Variable", "Source Serif 4", "Noto Serif SC", "Songti SC", Georgia, serif;
-  --site-display-size: clamp(1.9rem, 3.6vw, 2.5rem);
+  --site-display-size: clamp(1.45rem, 2.5vw, 1.82rem);
   --site-body-size: var(--fs-base);
-  --site-line-height: 1.74;
-  --site-measure: 68ch;
+  --site-line-height: 1.62;
+  --site-measure: 72ch;
 
-  /* ── Type scale (1.25 modular) ── */
-  --fs-xs: 0.75rem;
-  --fs-sm: 0.84rem;
-  --fs-base: 1.0625rem;
-  --fs-md: 1.15rem;
-  --fs-lg: 1.35rem;
-  --fs-xl: 1.52rem;
-  --fs-2xl: 2rem;
-  --fs-3xl: clamp(2.05rem, 4.2vw, 2.75rem);
+  /* ── Type scale (refined compact academic scale) ── */
+  --fs-xs: 0.71875rem;
+  --fs-sm: 0.78125rem;
+  --fs-base: 0.9375rem;
+  --fs-md: 1.03125rem;
+  --fs-lg: 1.15625rem;
+  --fs-xl: 1.25rem;
+  --fs-2xl: 1.65rem;
+  --fs-3xl: clamp(1.6rem, 3vw, 2.1rem);
 
   /* ── Headings ── */
-  --site-h1-size: clamp(1.9rem, 3.6vw, 2.5rem);
-  --site-h1-line-height: 1.18;
+  --site-h1-size: clamp(1.45rem, 2.5vw, 1.82rem);
+  --site-h1-line-height: 1.2;
   --site-h1-weight: 500;
-  --site-h2-size: clamp(1.32rem, 2.2vw, var(--fs-xl));
+  --site-h2-size: clamp(1.12rem, 1.8vw, var(--fs-xl));
   --site-h2-weight: 500;
   --site-h3-size: var(--fs-md);
   --site-h3-weight: 500;
@@ -96,40 +96,40 @@
   --site-shadow-md: 0 12px 40px rgba(28, 25, 23, 0.09);
 
   /* ── Tables ── */
-  --site-table-size: 0.94rem;
+  --site-table-size: 0.84375rem;
   --site-table-header-size: var(--fs-xs);
 
   /* ── Learning module chrome ── */
   --site-reading-time-size: var(--fs-sm);
-  --site-pager-label-size: 0.75rem;
-  --site-pager-title-size: 0.9375rem;
+  --site-pager-label-size: 0.6875rem;
+  --site-pager-title-size: 0.875rem;
 
   /* ── UI labels ── */
   --site-label-size: var(--fs-xs);
   --site-label-spacing: 0.08em;
 
   /* ── Panel / card system ── */
-  --site-panel-padding: var(--space-5) var(--space-6);
-  --site-panel-gap: var(--space-5);
+  --site-panel-padding: var(--space-4) var(--space-5);
+  --site-panel-gap: var(--space-4);
   --site-panel-radius: var(--site-radius);
 
   /* ── Demo layout ── */
   --demo-panel-gap: var(--site-panel-gap);
   --demo-panel-padding: var(--site-panel-padding);
   --demo-panel-radius: var(--site-panel-radius);
-  --demo-top-offset: 1.25rem;
+  --demo-top-offset: 1rem;
   /* 非主页正文顶部与导航的统一间距（无 aside 的页面仍用；有 aside 时顶对齐靠文档流） */
-  --site-doc-top: 1.25rem;
+  --site-doc-top: 1rem;
   --demo-chip-gap: var(--space-2);
   --demo-chip-radius: 3px;
-  --demo-chip-padding: 0.28rem 0.48rem;
+  --demo-chip-padding: 0.24rem 0.44rem;
   --demo-label-size: var(--site-label-size);
 
   /* Docs column reading scale (sidebar panels) */
   --demo-doc-title-size: var(--fs-lg);
-  --demo-doc-section-size: 0.9375rem;
-  --demo-doc-body-size: 0.9375rem;
-  --demo-doc-line-height: 1.68;
+  --demo-doc-section-size: 0.84375rem;
+  --demo-doc-body-size: 0.84375rem;
+  --demo-doc-line-height: 1.58;
 
   /* ── Token chip palette ── */
   --demo-token-color-0: var(--a-500);
@@ -148,6 +148,9 @@
   --demo-token-bg-6: rgba(190, 18, 60, 0.1);
 
   /* ── VitePress bridge ── */
+  --vp-nav-height: 56px;
+  --vp-code-font-size: 0.84rem;
+  --vp-code-line-height: 1.58;
   --vp-c-brand-1: var(--site-accent);
   --vp-c-brand-2: var(--site-accent-hover);
   --vp-c-brand-3: var(--a-700);

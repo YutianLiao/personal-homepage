@@ -98,9 +98,9 @@ function hideBroken(e: Event) {
 
 <style scoped>
 .doc-aside-scientist {
-  width: min(100%, 9rem);
+  width: min(100%, 8.25rem);
   aspect-ratio: 2 / 3;
-  margin-top: 1.35rem;
+  margin-top: 1.05rem;
   transition: opacity 160ms ease;
 }
 

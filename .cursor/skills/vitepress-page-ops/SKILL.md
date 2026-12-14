@@ -18,7 +18,7 @@ description: >-
 2. **区分内容源 vs 构建产物**:凡是「构建同步 / 脚本生成」的目录或 JSON(`docs/{module}/`、`docs/public/data/knowledge-planet.json`、`learning-sidebars.json`、`learning-manifests.json`)均已 `.gitignore` 且本地设为只读,一律**勿手改**,改源头即可(`npm run dev` 期间自动实时同步热更新)。
 3. **Gallery 与模块顶栏同步**:Interest Journey / Learning / Demo 的顶栏与照片总览统一读 `gallery-sections.ts`;新增或删除子页时同步该文件与 `docs/public/gallery/` 1280px 压缩 WebP 截图。Learning 模块顶栏与 Prev/Next 由 `learning-modules.json` 动态生成;Demo 通过 `theme/index.ts` 单层异步注册且专属 CSS 隔离在各自目录。
 4. **零客户端数学/Mermaid 冗余**:Markdown LaTeX 与 Mermaid 流程图均在构建期编译(`markdown/katexPlugin.ts` + `markdown/mermaidSvg.ts`),禁止在客户端组件引入 `katex` 或 `mermaid`,禁止把 `README.md` 放进 `docs/public/`。
-5. **收尾必做**:`npm run check`(含 `vue-tsc`、单元测试与 `verify-site.mjs`) + `npm run build` 验证 + 更新 `PAGE_CHECKLIST.md`。
+5. **收尾必做**:`npm run check`(含 `vue-tsc`、单元测试与 `verify-site.mjs`) + `npm run build` + `npm run test:dist` 验证 + 更新 `PAGE_CHECKLIST.md`。
 
 ## 第一步:判断页面类型
 
@@ -32,7 +32,7 @@ description: >-
 | Interest Journey | `/interest-journey/*` | `docs/interest-journey/*.md` | Knowledge Planet 数据:`docs/public/data/`(勿手改) | Gallery / 顶栏统一读 `gallery-sections.ts`;KP 数据走脚本 |
 | 分区 Gallery | `/interest-journey/`、`/learning/`、`/demos/` | 对应 `docs/**/index.md` + `gallery-sections.ts` + `docs/public/gallery/` | — | `GalleryNavGroup.vue` + `SectionGallery.vue` |
 | Collections | `/collections/*` | `docs/collections/*.md` | — | **无** nav/sidebar;经 `docs/miscellaneous.md` 内链进入;右栏画像见 `doc-aside-scientists.json` |
-| Blog | `/blog/*` | `docs/blog/*.md`(含 `index.md`) | — | `config.ts` 的 `nav` 手写 `/blog/` 入口(全站 `sidebar: false`);文章经 `docs/blog/index.md` 列表手动登记 |
+| Blog | `/blog/*` | `docs/blog/*.md`(含 `index.md`) | — | `config.ts` 的 `nav` 手写 `/blog/` 入口(全站 `sidebar: []`);文章经 `docs/blog/index.md` 列表手动登记 |
 | 顶层单页 | `/`、`/cv`、`/miscellaneous` | `docs/index.md`、`docs/cv.md`、`docs/miscellaneous.md` | — | `config.ts` 的 `nav` **手写** |
 
 拿不准归属时,回到 `ARCHITECTURE.md` 的同名章节核对。
@@ -64,7 +64,7 @@ description: >-
 
 1. **删内容源**:删对应源文件/目录(Learning 删 `learning/{module}/...`,其余删 `docs/...`)。
 2. **同步产物**:Learning 删完跑 `npm run build:learning-modules`——脚本对当前模块执行「先删后拷」,并根据旧 sidebar 清理已退注册模块的构建目录。
-3. **退注册**:整模块从 `learning-modules.json` 移除;整 Demo 删 `theme/index.ts` 注册、`docs/demos/{id}/` 页面、`demos/{id}/` 源与组件文件。
+3. **退注册**:整模块从 `learning-modules.json` 移除;整 Demo 删 `theme/index.ts` 注册、`docs/demos/{id}/` 页面、`docs/.vitepress/theme/components/demos/` 下对应源码与组件文件,并同步更新 `components/demos/README.md`。
 4. **清导航**:Gallery 子页从 `gallery-sections.ts` 与 `docs/public/gallery/` 移除;Blog 文章从 `docs/blog/index.md` 列表移除;顶层单页从 `config.ts` 手写 `nav` 移除。
 5. **清内链**:全局搜索指向该路由的链接并处理,重点 `docs/miscellaneous.md`(Collections 入口)、`docs/blog/index.md`、各页正文与 `doc-aside-scientists.json`。
 6. **清资产**:删仅该页使用的 `docs/public/decorative/` 素材。
@@ -83,7 +83,7 @@ npm run sync:knowledge-planet    # 仅同步 JSON → docs/public/data/
 
 ## PAGE_CHECKLIST(校对清单)
 
-事实源:[`PAGE_CHECKLIST.md`](../../../PAGE_CHECKLIST.md)。承载三件事:**是否已校对**(勾选 + 日期)、**待校对要点**、**Git 检查游标**。
+事实源:[`PAGE_CHECKLIST.md`](../../../PAGE_CHECKLIST.md)。全站路由存在性与内链已由 `verify-site.mjs` 自动门禁覆盖,清单不再手工维护全量路由花名册,仅承载两件事:**本轮待目视确认项(验完即清或留一行极短归档)** 与 **Git 检查游标**。
 
 ### 何时读游标
 
@@ -91,19 +91,19 @@ npm run sync:knowledge-planet    # 仅同步 JSON → docs/public/data/
 
 1. 读清单顶部「Git 检查游标」
 2. 跑 `git log <已检查到>..HEAD` 与 `git diff <已检查到> --stat`(含未提交 `git status` / `git diff`)
-3. 把新改动写入待校对要点,再推进游标到当前 `HEAD`
+3. 把需要人工/浏览器目视核查的改动写入「待目视确认项」,再推进游标到当前 `HEAD`
 
 ### 改动后如何记账(收尾必做)
 
 | 改动类型 | 写哪里 | 怎么写 |
 | --- | --- | --- |
-| 通用布局 / 全站 chrome(`custom.css`、`styles/*.css`、`tokens.css`、`Layout.vue`、顶栏组件等) | **只写「通用布局」一节** | 该项改回 `[ ]`,追加「待校对」要点;**不要**把下面各页全部取消勾选 |
-| 单页内容或该页专属样式 / 文案 / Demo / KP 页内逻辑 | **对应路由**条目下 | 该路由改回 `[ ]`,写「待校对」要点 |
-| 增删页面 | 对应分区 | 增删路由条目;新页默认 `[ ]` |
-| 人工 / Agent 完成目视校对 | 对应项 | 勾成 `[x] … （YYYY-MM-DD）`;可清空已完成要点或留一行极短归档 |
-| 已把本次 git 范围记入清单 | 顶部游标表 | 更新 commit / hash / 说明 / 检查日期 |
+| 通用布局 / 全站 chrome(`tokens.css`、`styles/*.css`、`Layout.vue`、顶栏组件等) | **只写「通用布局与排版美学」一项** | 该项改回 `[ ]` 并写待目视要点;**不要**把其他无关已验收项全部取消勾选 |
+| 单页内容或该页专属样式 / 文案 / Demo / KP 页内逻辑 | **对应主题/路由项** | 新增或将对应项改回 `[ ]`,写待目视要点 |
+| 增删页面 | 对应主题/路由项 | 新增页追加 `[ ]` 待目视项;已删页若清单里存在残留待确认项则清理 |
+| 人工 / Agent 完成目视校对 | 对应项 | 勾成 `[x] **主题/路由**（YYYY-MM-DD）：验收摘要`,或直接清理已完成项 |
+| 已把本次 git 范围记入清单 | 顶部游标表 | 更新 commit / 完整 40 位 hash / 检查日期 |
 
-勾选日期格式示例:`- [x] /cv （2026-07-25）`。
+勾选格式示例:`- [x] **Home (`/`)**（2026-12-14）：视觉与交互验收通过`。
 
 ## 收尾清单(每次操作后)
 
@@ -116,9 +116,9 @@ npm run sync:knowledge-planet    # 仅同步 JSON → docs/public/data/
 - [ ] Gallery 子页已同步 `gallery-sections.ts` 与 `docs/public/gallery/` WebP 截图
 - [ ] 手写导航项已增删(顶层单页 `config.ts` nav;Blog 文章 `docs/blog/index.md` 列表)
 - [ ] 内链完整:无指向已删页面的死链;新页有入口(尤其 Collections 经 miscellaneous)
-- [ ] PAGE_CHECKLIST.md:路由条目已增删;待校对要点已写入(通用→「通用布局」;单页→对应路由);若已扫完 git 则推进游标
+- [ ] PAGE_CHECKLIST.md:本轮待目视确认项已更新(通用→「通用布局与排版美学」;单页→对应项);若已扫完 git 则推进游标
 - [ ] 文案与站内 `withBase()` 链接符合 WRITING_CONVENTIONS.md(中英文标点分层、`-` 列表)
-- [ ] `npm run check` 与 `npm run build` 均通过(会自动跑同步并校验注册、截图、肖像与全站内链)
+- [ ] `npm run check`、`npm run build` 与 `npm run test:dist` 均通过(会自动跑同步并校验注册、截图、肖像、产物预算与全站内链)
 ```
 
 ## 何时更新文档与本 skill(自更新)

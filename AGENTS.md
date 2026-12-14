@@ -31,8 +31,9 @@ VitePress 1.6 + Vue 3 academic personal homepage for Yutian Liao.
 ## Verification Gate (Mandatory Before Finishing)
 
 ```bash
-npm run check   # prebuild -> vue-tsc --noEmit -> node --test -> verify-site.mjs
-npm run build   # production build + sitemap
+npm run check      # prebuild -> vue-tsc --noEmit -> node --test -> verify-site.mjs
+npm run build      # production build + sitemap
+npm run test:dist  # dist bundle budget, hygiene, SSR & math/SVG smoke tests
 ```
 
 ## Documentation Map

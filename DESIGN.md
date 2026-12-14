@@ -12,11 +12,12 @@
 
 | 用途 | 变量 | 栈 / 尺寸 |
 | --- | --- | --- |
-| 展示大标题 (`h1` / Hero / Demo 标题) | `--site-display-font` / `--site-h1-size` | Source Serif 4 Variable → Noto Serif SC；`clamp(1.9rem, 3.6vw, 2.5rem)`，`weight: 500`，`tracking: -0.024em` |
-| 二级标题 (`h2`) | `--site-sans` / `--site-h2-size` | Source Sans 3 Variable 斜体；`clamp(1.32rem, 2.2vw, 1.52rem)`，`weight: 500` |
-| 三级标题 (`h3`) | `--site-sans` / `--site-h3-size` | Source Sans 3 Variable 斜体；`1.125rem`，`weight: 500` |
-| 正文 | `--site-serif` / `--site-body-size` | Source Serif 4 Variable → Noto Serif SC；`1.0625rem` (`17px`)，行高 `1.74` |
-| 代码 / Token / 等宽计时 | `--vp-font-family-mono` | `ui-monospace, "Cascadia Code", Menlo, monospace` |
+| 展示大标题 (`h1` / Hero / Demo 标题) | `--site-display-font` / `--site-h1-size` | Source Serif 4 Variable → Noto Serif SC；`clamp(1.45rem, 2.5vw, 1.82rem)`（桌面约 `29px`），`weight: 500`，`tracking: -0.024em` |
+| 二级标题 (`h2`) | `--site-sans` / `--site-h2-size` | Source Sans 3 Variable 斜体；`clamp(1.12rem, 1.8vw, 1.25rem)`（桌面 `20px`），`weight: 500` |
+| 三级标题 (`h3`) | `--site-sans` / `--site-h3-size` | Source Sans 3 Variable 斜体；`1.03125rem`（`16.5px`），`weight: 500` |
+| 正文 | `--site-serif` / `--site-body-size` | Source Serif 4 Variable → Noto Serif SC；`0.9375rem`（`15px`），行高 `1.62` |
+| 导航与目录 | `--site-nav-title-size` / `--site-nav-link-size` | 标题 `18.5px`，链接与右栏目录 `12.5px`，顶栏高 `56px` |
+| 代码 / Token / 等宽计时 | `--vp-font-family-mono` | `ui-monospace, "Cascadia Code", Menlo, monospace`（代码块 `0.84rem` / `1.58`） |
 
 拉丁字体由 `styles/fonts.css` 自托管（零外部渲染阻塞）；中文 Noto 字体非阻塞异步增强，本地优雅回退至 `Songti SC / PingFang SC`。
 
@@ -26,7 +27,7 @@
 
 | 断点 | 布局与 chrome 策略 |
 | --- | --- |
-| `>= 1260px` | 顶栏展示张载横渠四句（经 `#nav-bar-title-after` SSR 直出，字号 `11px`）；全站 4 列顶栏 Grid 与文档右栏 **On this page** 分割线严格像素共线 |
+| `>= 1260px` | 顶栏展示张载横渠四句（经 `#nav-bar-title-after` SSR 直出，字号 `10.5px`）；全站 4 列顶栏 Grid 与文档右栏 **On this page** 分割线严格像素共线 |
 | `1024px – 1259px` | 隐藏张载装饰保证顶栏宽松单行；保留 4 列顶栏与右侧 **On this page** + 科学家素描 |
 | `960px – 1023px` | 保留桌面顶栏；文档页退化为清爽单栏阅读，隐藏右栏大纲与首页右侧水印 |
 | `< 960px` | 切换清爽 Flex 顶栏 + 原生 `VPNavScreen` 纸面抽屉菜单（`GalleryNavGroup` 自动渲染分组子链）；Gallery `<768px` 退化为单列大卡片；首页 Timeline `<640px` 改为上下排版 |
@@ -51,7 +52,7 @@
 
 ## Doc 右栏科学家素描
 
-在桌面端（`>= 1024px`）出现 **On this page** 的文档页与分区 Gallery 总览页，于大纲下方 `1.35rem` 展示一位科学家铅笔肖像（3:4，SSR 首屏直出，路由切换时预解码平滑交叉淡入）。
+在桌面端（`>= 1024px`）出现 **On this page** 的文档页与分区 Gallery 总览页，于大纲下方 `1.05rem` 展示一位科学家铅笔肖像（2:3，SSR 首屏直出，路由切换时预解码平滑交叉淡入）。
 
 - **唯一映射事实源**：[`docs/.vitepress/doc-aside-scientists.json`](docs/.vitepress/doc-aside-scientists.json)（不在此重复抄录列表）。
 - **解析优先级**：单页 frontmatter `scientist: "<id>"`（或 `scientist: false` 禁用） → 按最长路由前缀匹配 `sections`。

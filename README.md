@@ -33,7 +33,7 @@ npm run dev
 
 ## 校验、构建与预览
 
-GitHub Actions 在部署前自动运行 `npm run check`（产物同步 + `vue-tsc` 类型检查 + `node --test` 单测 + 全站内链/资产/边界门禁）与 `npm run build`。本地模拟 Pages 子路径构建与预览：
+GitHub Actions 在部署前自动运行 `npm run check`（产物同步 + `vue-tsc` 类型检查 + `node --test` 单测 + 全站内链/资产/边界门禁）、`npm run build` 与 `npm run test:dist`（构建产物预算、SSR 与卫生冒烟测试）。本地模拟 Pages 子路径构建与预览：
 
 ```bash
 npm run check

@@ -7,4 +7,4 @@ alwaysApply: true
 - Never edit generated artifacts (`docs/hello-agent/`, `docs/my-notes/`, `docs/public/data/knowledge-planet.json`, `learning-sidebars.json`, `learning-manifests.json`).
 - Never place `README.md` inside `docs/public/`.
 - Do not duplicate JSON registries (`doc-aside-scientists.json`, `learning-modules.json`, `gallery-sections.ts`) into Markdown tables.
-- Always run `npm run check && npm run build` after changes and record visual QA items in `PAGE_CHECKLIST.md`.
+- Always run `npm run check && npm run build && npm run test:dist` after changes and record visual QA items in `PAGE_CHECKLIST.md`.
