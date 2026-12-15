@@ -25,14 +25,13 @@ Gallery 卡片与截图：`docs/.vitepress/gallery-sections.ts` + `docs/public/g
 ## Sudoku Lab (`/demos/sudoku/`)
 
 - **核心组件**（`sudoku/`）：
-  - `SudokuDemo.vue`（门禁 / 大厅 / 专注双栏对局 / 统一标签式参考抽屉状态机）、`SudokuLogin.vue`（9×9 经典推导示意 + 访客免密试玩 + SHA-256 口令解锁）
+  - `SudokuDemo.vue`（直达选关大厅 / 专注双栏对局 / 统一标签式参考抽屉状态机）
   - `SudokuLobby.vue`（五档难度卡 + 随难度切换题面稀疏度的 9×9 密度示意图 + 玩法速览）
   - `SudokuBoard.vue`（含弹窗 / 全站搜索开启时的键盘拦截守卫、日间/夜间双棋盘主题）、`SudokuGrid.vue`（含同数字与候选笔记同步高亮）、`SudokuPlayPanel.vue`（计时进度条、3×3 数字盘、未填满提交保护、内联完成/失败复盘面板）、`SudokuKeypad.vue`、`SudokuTimer.vue`
   - `SudokuHallOfFame.vue`（世锦赛标尺对比 + WSC 历届冠军表）、`SudokuStats.vue`、`SudokuHistory.vue`（按难度筛选 + 备份同步）、`SudokuConfetti.vue`
-- **引擎与状态**：`difficulty.ts`、`engine/sudoku-engine.ts`、`composables/{useSudokuAuth,useSudokuGame,useSudokuPuzzles,useSudokuRecords,sudoku-storage}.ts`
+- **引擎与状态**：`difficulty.ts`、`engine/sudoku-engine.ts`、`composables/{useSudokuGame,useSudokuPuzzles,useSudokuRecords,sudoku-storage}.ts`
 - **样式**：`sudoku/sudoku.css`（随组件按需加载；`<900px` 棋盘与控制面板上下堆叠，`<640px` 键盘切换为单行 9 键条）
 - **存储模型**：
-  - `sessionStorage` (`sudoku-auth`)：门禁 / 访客会话态
   - `localStorage` (`sudoku-records-v1` / `sudoku-history-v1` / `sudoku-storage-mode-v1`)：最佳用时、历史记录与存储模式
   - `indexedDB` (`sudoku-lab-db`) + File System Access API：Chrome/Edge 可选本地文件双向同步，其余浏览器自动降级为 `localStorage`
 - **题库**：`npm run prepare:sudoku` 生成分片至 `docs/.vitepress/theme/data/sudoku/`（按难度懒加载）

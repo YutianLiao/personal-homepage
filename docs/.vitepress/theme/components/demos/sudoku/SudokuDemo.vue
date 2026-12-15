@@ -3,11 +3,9 @@ import { computed, onMounted, onUnmounted, ref, watch } from "vue";
 import { useRoute, withBase } from "vitepress";
 import "./sudoku.css";
 import type { BoardTheme, CompleteResult, DemoPhase, Difficulty } from "./types";
-import { useSudokuAuth } from "./composables/useSudokuAuth";
 import { useSudokuGame } from "./composables/useSudokuGame";
 import { useSudokuPuzzles } from "./composables/useSudokuPuzzles";
 import { useSudokuRecords } from "./composables/useSudokuRecords";
-import SudokuLogin from "./SudokuLogin.vue";
 import SudokuLobby from "./SudokuLobby.vue";
 import SudokuBoard from "./SudokuBoard.vue";
 import SudokuPlayPanel from "./SudokuPlayPanel.vue";
@@ -18,7 +16,6 @@ import SudokuConfetti from "./SudokuConfetti.vue";
 
 type ArenaPanel = "hof" | "stats" | "history";
 
-const { authenticated, isGuest, logout, refresh: refreshAuth } = useSudokuAuth();
 const game = useSudokuGame();
 const puzzles = useSudokuPuzzles();
 const recordsApi = useSudokuRecords();
@@ -74,7 +71,7 @@ const {
   importData,
 } = recordsApi;
 
-const phase = ref<DemoPhase>("login");
+const phase = ref<DemoPhase>("lobby");
 const theme = ref<BoardTheme>("light");
 const busy = ref(false);
 const statusMsg = ref("");
@@ -124,9 +121,7 @@ function flashNotice(msg: string) {
 }
 
 onMounted(async () => {
-  refreshAuth();
   await refreshRecords();
-  if (authenticated.value) phase.value = "lobby";
   try {
     await puzzles.ensureIndex();
   } catch {
@@ -134,16 +129,6 @@ onMounted(async () => {
   }
   window.addEventListener("beforeunload", onBeforeUnload);
   window.addEventListener("keydown", onDocumentKeydown);
-});
-
-watch(authenticated, (ok) => {
-  if (!ok) {
-    game.reset();
-    clearNotice();
-    phase.value = "login";
-  } else if (phase.value === "login") {
-    phase.value = "lobby";
-  }
 });
 
 watch(
@@ -304,27 +289,13 @@ function retryAfterFail() {
 async function playAgain() {
   await startNew(lastDifficulty.value);
 }
-
-function onLogout() {
-  clearNotice();
-  game.reset();
-  logout();
-}
 </script>
 
 <template>
   <div class="sudoku-app">
     <SudokuConfetti :active="showConfetti" />
 
-    <!-- Phase 1: Gate / Guest entry -->
-    <SudokuLogin
-      v-if="!authenticated"
-      :puzzle-count="puzzleCount"
-      @success="phase = 'lobby'"
-    />
-
-    <!-- Phase 2 & 3: Editorial Sudoku Workspace -->
-    <div v-else class="sudoku-workspace">
+    <div class="sudoku-workspace">
       <header class="sudoku-topbar">
         <div class="sudoku-topbar__brand">
           <div class="sudoku-crumb-row">
@@ -332,12 +303,7 @@ function onLogout() {
             <span class="sudoku-crumb-sep" aria-hidden="true">/</span>
             <span class="sudoku-eyebrow">Interactive Demo · Logic Puzzle</span>
           </div>
-          <div class="sudoku-topbar__title-row">
-            <h1 class="sudoku-topbar__title site-page-title">Sudoku Lab</h1>
-            <span class="sudoku-session-pill" :class="{ 'is-guest': isGuest }">
-              {{ isGuest ? "访客试玩" : "已解锁" }}
-            </span>
-          </div>
+          <h1 class="sudoku-topbar__title site-page-title">Sudoku Lab</h1>
         </div>
 
         <nav class="sudoku-topbar__nav" aria-label="数独辅助面板">
@@ -350,9 +316,6 @@ function onLogout() {
             @click="openPanel(tab.id)"
           >
             {{ tab.label }}
-          </button>
-          <button type="button" class="sudoku-nav-btn sudoku-nav-btn--quiet" @click="onLogout">
-            退出
           </button>
         </nav>
       </header>

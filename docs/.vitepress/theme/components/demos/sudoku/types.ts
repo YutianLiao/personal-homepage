@@ -1,6 +1,6 @@
 export type Difficulty = "easy" | "medium" | "hard" | "expert";
 
-export type DemoPhase = "login" | "lobby" | "playing" | "completed";
+export type DemoPhase = "lobby" | "playing" | "completed";
 
 export type BoardTheme = "light" | "midnight";
 

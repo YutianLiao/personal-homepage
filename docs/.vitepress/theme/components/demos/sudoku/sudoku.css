@@ -291,32 +291,8 @@
   min-width: 0;
 }
 
-.sudoku-topbar__title-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.6rem;
-}
-
 .sudoku-topbar__title {
   margin: 0;
-}
-
-.sudoku-session-pill {
-  padding: 0.12rem 0.5rem;
-  border: 1px solid color-mix(in srgb, var(--site-secondary) 28%, transparent);
-  border-radius: 999px;
-  background: var(--site-secondary-soft);
-  font-family: var(--site-sans);
-  font-size: 0.68rem;
-  font-weight: 600;
-  color: var(--site-secondary);
-}
-
-.sudoku-session-pill.is-guest {
-  border-color: var(--site-border-strong);
-  background: var(--n-100);
-  color: var(--site-text-muted);
 }
 
 .sudoku-topbar__nav {
@@ -346,70 +322,7 @@
   color: var(--site-accent) !important;
 }
 
-.sudoku-nav-btn--quiet {
-  border-color: transparent;
-  background: transparent;
-  color: var(--site-text-muted) !important;
-}
-
-.sudoku-nav-btn--quiet:hover {
-  border-color: var(--site-border);
-  background: var(--n-100);
-  color: var(--site-text) !important;
-}
-
-/* ── Phase 1: Login Gate ── */
-.sudoku-login {
-  max-width: 54rem;
-  margin: 0.5rem auto 0;
-}
-
-.sudoku-login__crumb {
-  margin-bottom: 0.75rem;
-}
-
-.sudoku-login__card {
-  display: grid;
-  grid-template-columns: minmax(15.5rem, 20.5rem) minmax(0, 1fr);
-  border: 1px solid var(--site-border-strong);
-  border-radius: 12px;
-  background: var(--site-surface);
-  box-shadow: var(--site-shadow-md);
-  overflow: hidden;
-}
-
-.sudoku-login__card.is-shaking {
-  animation: sudoku-shake 0.42s ease;
-}
-
-@keyframes sudoku-shake {
-  0%, 100% { transform: translateX(0); }
-  20% { transform: translateX(-6px); }
-  40% { transform: translateX(6px); }
-  60% { transform: translateX(-4px); }
-  80% { transform: translateX(4px); }
-}
-
-.sudoku-login__art {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 0.85rem;
-  padding: 1.65rem 1.5rem;
-  border-right: 1px solid var(--site-border);
-  background: var(--n-100);
-}
-
-.sudoku-login__art-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-family: var(--sdk-mono);
-  font-size: 0.66rem;
-  letter-spacing: 0.08em;
-  color: var(--site-text-muted);
-}
-
+/* ── Compact 9x9 Specimen Preview ── */
 .sudoku-mini {
   display: grid;
   grid-template-columns: repeat(9, minmax(0, 1fr));
@@ -461,121 +374,7 @@
   color: var(--site-accent);
 }
 
-.sudoku-login__art-caption {
-  margin: 0;
-  font-family: var(--site-sans);
-  font-size: var(--fs-xs);
-  line-height: 1.5;
-  text-align: center;
-  color: var(--site-text-muted);
-}
-
-.sudoku-login__body {
-  display: flex;
-  flex-direction: column;
-  padding: 1.85rem 2rem;
-}
-
-.sudoku-login__title {
-  margin: 0.22rem 0 0.45rem;
-}
-
-.sudoku-login__lede {
-  margin: 0 0 1.25rem;
-  font-size: var(--fs-base);
-  line-height: 1.62;
-  color: var(--site-text-secondary);
-  text-wrap: pretty;
-}
-
-.sudoku-login__guest {
-  min-height: 2.75rem;
-}
-
-.sudoku-login__divider {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  margin: 1.15rem 0 0.9rem;
-  font-family: var(--site-sans);
-  font-size: var(--fs-xs);
-  color: var(--site-text-muted);
-}
-
-.sudoku-login__divider::before,
-.sudoku-login__divider::after {
-  content: "";
-  flex: 1;
-  height: 1px;
-  background: var(--site-border);
-}
-
-.sudoku-login__form {
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-}
-
-.sudoku-login__label {
-  font-family: var(--site-sans);
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  color: var(--site-text-muted);
-}
-
-.sudoku-login__row {
-  display: flex;
-  gap: 0.5rem;
-}
-
-.sudoku-input {
-  flex: 1 1 auto;
-  min-width: 0;
-  min-height: 2.45rem;
-  padding: 0.45rem 0.78rem;
-  border: 1px solid var(--site-border-strong);
-  border-radius: 8px;
-  background: var(--site-bg);
-  font-family: var(--site-sans);
-  font-size: var(--fs-sm);
-  color: var(--site-text);
-  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
-}
-
-.sudoku-input:focus {
-  outline: none;
-  border-color: var(--site-accent);
-  background: var(--site-surface);
-  box-shadow: 0 0 0 3px var(--site-accent-soft);
-}
-
-.sudoku-login__error {
-  margin: 0.25rem 0 0;
-  font-family: var(--site-sans);
-  font-size: var(--fs-xs);
-  color: #b91c1c;
-}
-
-.sudoku-login__rules {
-  margin: 1.35rem 0 0;
-  padding: 1rem 0 0;
-  border-top: 1px solid var(--site-border);
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 0.42rem;
-  font-family: var(--site-sans);
-  font-size: var(--fs-xs);
-  line-height: 1.55;
-  color: var(--site-text-muted);
-}
-
-.sudoku-login__rules strong {
-  color: var(--site-text-secondary);
-  font-weight: 600;
-}
-
-/* ── Phase 2: Lobby ── */
+/* ── Lobby ── */
 .sudoku-lobby {
   display: flex;
   flex-direction: column;
@@ -2205,27 +2004,6 @@
 
   .sudoku-guide__grid {
     grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-@media (max-width: 720px) {
-  .sudoku-login__card {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .sudoku-login__art {
-    border-right: none;
-    border-bottom: 1px solid var(--site-border);
-    padding: 1.25rem;
-  }
-
-  .sudoku-mini {
-    max-width: 15.5rem;
-    margin: 0 auto;
-  }
-
-  .sudoku-login__body {
-    padding: 1.35rem 1.25rem;
   }
 }
 
