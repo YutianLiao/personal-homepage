@@ -21,6 +21,7 @@ personal-homepage/
 │   ├── build-learning-modules.mjs   # learning/ → docs/{id}/（本地只读防误改）
 │   ├── knowledge-planet.mjs         # 知识点增删 / Fibonacci 球面坐标维护
 │   ├── prepare-sudoku-puzzles.mjs   # 数独题库分片生成
+│   ├── prepare-laser-puzzles.mjs    # 激光暗箱 100 关唯一解题库生成
 │   ├── verify-site.mjs              # 全站配置 / 内链 / 资产 / 私有引用门禁
 │   └── tests/
 │       ├── site-plugins.test.mjs    # 数学公式 / KaTeX / Mermaid / 路由单测
@@ -64,7 +65,7 @@ personal-homepage/
 - **自托管可变拉丁字体 + 非阻塞中文增强**：`styles/fonts.css` 自托管 `Source Serif 4 Variable` / `Source Sans 3 Variable`（仅 latin / latin-ext，共 8 个 `.woff2`、~358 KB）；中文 Noto 字体在 `config.ts` 以 `preload + onload` 异步非阻塞加载。
 - **构建期 KaTeX + woff2 裁剪**：`markdown/katexPlugin.ts` 在构建期输出 `htmlAndMathml`（包裹 `v-pre` 跳过客户端水合），`katexWoff2OnlyPlugin` 自动剥离 `.woff`/`.ttf` 仅留 19 个 `.woff2`（~250 KB），浏览器仅在含公式页面按需下载。
 - **构建期 Mermaid SVG**：`markdown/mermaidSvg.ts` 在构建期将流程图直接编译为使用 `--site-*` token 的语义化内联 SVG，客户端零 Mermaid / Cytoscape / KaTeX JS。
-- **单层异步工作台**：`theme/index.ts` 直接通过 `createAsyncDemo(...)` 懒加载 `TokenizerDemo.vue`、`SudokuDemo.vue` 与 `KnowledgePlanet.vue`（配 `AsyncLoadingPlaceholder`），其专属 CSS 隔离在异步 chunk 内。
+- **单层异步工作台**：`theme/index.ts` 直接通过 `createAsyncDemo(...)` 懒加载 `TokenizerDemo.vue`、`SudokuDemo.vue`、`LaserBoxDemo.vue` 与 `KnowledgePlanet.vue`（配 `AsyncLoadingPlaceholder`），其专属 CSS 隔离在异步 chunk 内。
 
 ### 2. 学习模块与开发态 HMR
 - 注册源：`docs/.vitepress/learning-modules.json`；内容源：`learning/{module}/`。

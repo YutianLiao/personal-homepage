@@ -97,3 +97,73 @@ test("Route normalization handles GitHub Pages base and cleanUrls", () => {
   assert.ok(routeSrc.includes("pathMatchesPrefix"));
   assert.ok(routeSrc.includes("isExternalHttpUrl"));
 });
+
+test("All 100 Laser Box puzzles satisfy optical involution, full illumination, and monotonic chapter progression", () => {
+  const bankPath = path.join(ROOT, "docs/.vitepress/theme/data/laser-box/puzzles.json");
+  assert.ok(fs.existsSync(bankPath), "Laser Box puzzles.json must exist");
+  const bank = JSON.parse(fs.readFileSync(bankPath, "utf8"));
+  assert.equal(bank.puzzles.length, 100, "Expected exactly 100 curated Laser Box puzzles");
+
+  const DR = [1, 0, -1, 0];
+  const DC = [0, -1, 0, 1];
+  const chapterScoreSums = [0, 0, 0, 0, 0];
+
+  bank.puzzles.forEach((p, idx) => {
+    assert.equal(p.number, idx + 1);
+    assert.ok(p.gridSize >= 5 && p.gridSize <= 8);
+    assert.ok(p.mirrors >= 1 && p.mirrors <= 16, `Mirrors ${p.mirrors} out of bounds [1, 16]`);
+    assert.equal(p.grid.length, p.gridSize * p.gridSize);
+
+    let actualMirrors = 0;
+    for (const ch of p.grid) {
+      if (ch === "/" || ch === "\\") actualMirrors++;
+    }
+    assert.equal(actualMirrors, p.mirrors, `Puzzle ${p.id} mirror count mismatch`);
+
+    // Trace all 4N ports: verify fixed-point-free involution & 100% cell illumination
+    const N = p.gridSize;
+    const P = 4 * N;
+    const pairing = new Int32Array(P);
+    const touched = new Uint8Array(N * N);
+
+    for (let port = 0; port < P; port++) {
+      let r, c, dir;
+      if (port < N) [r, c, dir] = [0, port, 0];
+      else if (port < 2 * N) [r, c, dir] = [port - N, N - 1, 1];
+      else if (port < 3 * N) [r, c, dir] = [N - 1, port - 2 * N, 2];
+      else [r, c, dir] = [port - 3 * N, 0, 3];
+
+      let steps = 0;
+      while (r >= 0 && r < N && c >= 0 && c < N) {
+        const cellIdx = r * N + c;
+        touched[cellIdx] = 1;
+        const ch = p.grid[cellIdx];
+        if (ch === "/") dir = dir ^ 1;
+        else if (ch === "\\") dir = 3 - dir;
+        r += DR[dir];
+        c += DC[dir];
+        steps++;
+        assert.ok(steps <= N * N * 4, `Infinite internal loop detected in ${p.id}`);
+      }
+      const out = r < 0 ? c : c >= N ? N + r : r >= N ? 2 * N + c : 3 * N + r;
+      assert.notEqual(out, port, `Port ${port} reflected into itself in ${p.id}`);
+      pairing[port] = out;
+    }
+
+    for (let port = 0; port < P; port++) {
+      assert.equal(pairing[pairing[port]], port, `Time-reversibility broken in ${p.id}`);
+    }
+    for (let i = 0; i < N * N; i++) {
+      assert.equal(touched[i], 1, `Unilluminated blind cell ${i} in ${p.id}`);
+    }
+
+    chapterScoreSums[p.chapter - 1] += p.score;
+  });
+
+  for (let ch = 1; ch < 5; ch++) {
+    assert.ok(
+      chapterScoreSums[ch] > chapterScoreSums[ch - 1],
+      `Chapter ${ch + 1} mean difficulty should exceed Chapter ${ch}`
+    );
+  }
+});

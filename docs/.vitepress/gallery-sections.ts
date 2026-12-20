@@ -85,6 +85,12 @@ export const gallerySections: GallerySection[] = [
         description: "A focused Sudoku arena with multiple puzzle banks, timing, records, and local progress.",
         link: "/demos/sudoku/",
         cover: "/gallery/demos/sudoku.webp"
+      },
+      {
+        title: "Laser Box",
+        description: "Fire perimeter lasers into a dark optical chamber and deduce every hidden 45° mirror by pure reflection logic.",
+        link: "/demos/laser-box/",
+        cover: "/gallery/demos/laser-box.webp"
       }
     ]
   }

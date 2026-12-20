@@ -33,6 +33,10 @@ const theme: Theme = {
       createAsyncDemo(() => import("./components/demos/sudoku/SudokuDemo.vue"))
     );
     app.component(
+      "demo-laser-box",
+      createAsyncDemo(() => import("./components/demos/laser-box/LaserBoxDemo.vue"))
+    );
+    app.component(
       "knowledge-planet",
       createAsyncDemo(() => import("./components/knowledge-planet/KnowledgePlanet.vue"))
     );

@@ -1,0 +1,1923 @@
+/* ── Laser Box (Optical Black Box Deduction Demo — Async Scoped Styles) ── */
+
+.laser-app {
+  --lb-radius: 10px;
+  --lb-radius-sm: 6px;
+  --lb-mono: var(--vp-font-family-mono);
+  --lb-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--site-page-max);
+  margin: 0 auto;
+  padding-bottom: 2rem;
+  font-family: var(--site-serif);
+  font-size: var(--site-body-size);
+  line-height: var(--site-line-height);
+  color: var(--site-text);
+}
+
+.laser-app *,
+.laser-app *::before,
+.laser-app *::after {
+  box-sizing: border-box;
+}
+
+.laser-app button {
+  font-family: var(--site-sans);
+  color: inherit;
+}
+
+.laser-app :focus-visible {
+  outline: 2px solid var(--site-accent);
+  outline-offset: 2px;
+}
+
+.laser-app kbd {
+  display: inline-block;
+  min-width: 1.3em;
+  margin: 0 0.08em;
+  padding: 0 0.32em;
+  border: 1px solid var(--site-border-strong);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: var(--site-surface);
+  font-family: var(--site-sans);
+  font-size: 0.68rem;
+  line-height: 1.45;
+  text-align: center;
+  color: var(--site-text-secondary);
+}
+
+/* ── Editorial Atoms ── */
+.laser-crumb-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 0.28rem;
+}
+
+.laser-crumb {
+  font-family: var(--site-sans);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  color: var(--site-text-muted);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.laser-crumb:hover {
+  color: var(--site-accent);
+}
+
+.laser-crumb-sep {
+  font-size: var(--fs-xs);
+  color: var(--site-border-strong);
+}
+
+.laser-eyebrow {
+  margin: 0;
+  font-family: var(--site-sans);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--site-accent);
+}
+
+.laser-label {
+  display: block;
+  font-family: var(--site-sans);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--site-text-muted);
+}
+
+.laser-section-title {
+  margin: 0;
+  font-family: var(--site-sans);
+  font-size: var(--fs-md);
+  font-weight: 600;
+  letter-spacing: -0.008em;
+  color: var(--site-text);
+}
+
+.laser-text-btn {
+  padding: 0.12rem 0;
+  border: none;
+  border-bottom: 1px solid transparent;
+  background: none;
+  font-family: var(--site-sans);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--site-secondary);
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.laser-text-btn:hover {
+  color: var(--site-accent);
+  border-bottom-color: currentColor;
+}
+
+.laser-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.38rem;
+  min-height: 2.38rem;
+  padding: 0.42rem 0.95rem;
+  border: 1px solid var(--site-border-strong);
+  border-radius: 8px;
+  background: var(--site-surface);
+  font-family: var(--site-sans);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--site-text);
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background 0.16s var(--lb-ease),
+    border-color 0.16s var(--lb-ease),
+    color 0.16s var(--lb-ease),
+    box-shadow 0.16s var(--lb-ease),
+    transform 0.16s var(--lb-ease);
+}
+
+.laser-btn:hover:not(:disabled) {
+  border-color: var(--site-secondary);
+  color: var(--site-secondary);
+  transform: translateY(-1px);
+}
+
+.laser-btn:disabled {
+  opacity: 0.44;
+  cursor: not-allowed;
+}
+
+.laser-btn--primary {
+  border-color: var(--site-accent);
+  background: var(--site-accent);
+  color: #ffffff;
+}
+
+.laser-btn--primary:hover:not(:disabled) {
+  border-color: var(--site-accent-hover);
+  background: var(--site-accent-hover);
+  color: #ffffff;
+  box-shadow: 0 6px 18px rgba(159, 18, 57, 0.22);
+}
+
+.laser-btn--primary.is-soft {
+  border-color: color-mix(in srgb, var(--site-accent) 42%, transparent);
+  background: var(--site-accent-soft);
+  color: var(--site-accent);
+  box-shadow: none;
+}
+
+.laser-btn--primary.is-soft:hover:not(:disabled) {
+  border-color: var(--site-accent);
+  background: var(--a-100);
+  color: var(--a-600);
+}
+
+.laser-btn--ghost {
+  background: var(--site-surface);
+  color: var(--site-text-secondary);
+}
+
+.laser-btn--sm {
+  min-height: 2rem;
+  padding: 0.28rem 0.68rem;
+  font-size: var(--fs-xs);
+}
+
+.laser-btn--block {
+  width: 100%;
+}
+
+/* ── Topbar & Stage Navigator ── */
+.laser-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.85rem 1.5rem;
+  padding-bottom: 0.95rem;
+  border-bottom: 1px solid var(--site-border);
+}
+
+.laser-topbar__brand {
+  min-width: 0;
+  max-width: 44rem;
+}
+
+.laser-topbar__title {
+  margin: 0;
+}
+
+.laser-topbar__lede {
+  margin: 0.32rem 0 0;
+  font-size: var(--fs-sm);
+  line-height: 1.55;
+  color: var(--site-text-secondary);
+}
+
+.laser-topbar__nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.38rem;
+}
+
+.laser-nav-btn {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.3rem;
+  padding: 0.34rem 0.74rem;
+  border: 1px solid var(--site-border-strong);
+  border-radius: 999px;
+  background: var(--site-surface);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--site-text-secondary);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.laser-nav-btn small {
+  font-family: var(--lb-mono);
+  font-size: 0.66rem;
+  opacity: 0.8;
+}
+
+.laser-nav-btn:hover,
+.laser-nav-btn.is-active {
+  border-color: var(--site-accent);
+  background: var(--site-accent-soft);
+  color: var(--site-accent);
+}
+
+.laser-stagebar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem 1rem;
+  margin: 0.85rem 0 1.05rem;
+}
+
+.laser-stagebar__left,
+.laser-stagebar__right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.42rem;
+}
+
+.laser-step-nav {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--site-border-strong);
+  border-radius: 6px;
+  background: var(--site-surface);
+  font-size: 0.85rem;
+  color: var(--site-text-secondary);
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+.laser-step-nav:hover:not(:disabled) {
+  border-color: var(--site-accent);
+  color: var(--site-accent);
+  background: var(--site-accent-soft);
+}
+
+.laser-step-nav:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.laser-level-pill {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem;
+  padding: 0.32rem 0.78rem;
+  border: 1px solid var(--site-border-strong);
+  border-radius: 8px;
+  background: var(--site-surface);
+  font-family: var(--site-sans);
+  font-size: var(--fs-sm);
+  color: var(--site-text);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.laser-level-pill:hover:not(.is-random) {
+  border-color: var(--site-secondary);
+  background: var(--site-secondary-soft);
+}
+
+.laser-level-pill.is-random {
+  cursor: default;
+  border-color: color-mix(in srgb, var(--site-secondary) 35%, transparent);
+  background: var(--site-secondary-soft);
+  color: var(--site-secondary);
+}
+
+.laser-level-pill span {
+  font-size: var(--fs-xs);
+  color: var(--site-text-muted);
+}
+
+.laser-quick-random {
+  padding: 0.34rem 0.82rem;
+  border: 1px solid color-mix(in srgb, var(--site-secondary) 36%, transparent);
+  border-radius: 8px;
+  background: var(--site-secondary-soft);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--site-secondary);
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+
+.laser-quick-random:hover:not(:disabled) {
+  border-color: var(--site-secondary);
+  background: rgba(30, 58, 95, 0.11);
+  transform: translateY(-1px);
+}
+
+.laser-loading {
+  padding: 2.5rem 1rem;
+  border: 1px dashed var(--site-border-strong);
+  border-radius: var(--lb-radius);
+  text-align: center;
+  font-family: var(--site-sans);
+  font-size: var(--fs-sm);
+  color: var(--site-text-muted);
+}
+
+/* ── Main 2-Column Focus Workbench ── */
+.laser-workbench {
+  display: grid;
+  grid-template-columns: minmax(0, 1.32fr) minmax(19.5rem, 0.92fr);
+  gap: 1.35rem;
+  align-items: start;
+}
+
+/* ── Left: Optical Chamber Board ── */
+.laser-board {
+  --chamber-bg: #fcfbf8;
+  --chamber-cell-hover: rgba(30, 58, 95, 0.05);
+  --chamber-crosshair: rgba(30, 58, 95, 0.036);
+  --chamber-grid-line: rgba(28, 25, 23, 0.11);
+  --chamber-border: var(--n-800);
+  --mirror-surface: #1e293b;
+  --mirror-backing: #94a3b8;
+  --cross-color: #9ca3af;
+  --port-bg: var(--n-100);
+  --port-border: var(--site-border-strong);
+  --port-text: var(--site-text-secondary);
+
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 1rem 1.15rem 1.05rem;
+  border: 1px solid var(--site-border-strong);
+  border-radius: var(--lb-radius);
+  background: var(--site-surface);
+  box-shadow: 0 10px 28px rgba(28, 25, 23, 0.05);
+  transition: background 0.25s ease, border-color 0.25s ease;
+}
+
+.laser-board--darkroom {
+  --chamber-bg: #0f172a;
+  --chamber-cell-hover: rgba(148, 163, 184, 0.11);
+  --chamber-crosshair: rgba(148, 163, 184, 0.06);
+  --chamber-grid-line: rgba(148, 163, 184, 0.16);
+  --chamber-border: #475569;
+  --mirror-surface: #f8fafc;
+  --mirror-backing: #38bdf8;
+  --cross-color: rgba(148, 163, 184, 0.5);
+  --port-bg: #1e293b;
+  --port-border: #334155;
+  --port-text: #cbd5e1;
+
+  border-color: #334155;
+  background: #0b1120;
+  color: #e2e8f0;
+  box-shadow: 0 14px 36px rgba(2, 6, 23, 0.35);
+}
+
+.laser-board__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.85rem;
+}
+
+.laser-board__meta,
+.laser-board__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.48rem;
+}
+
+.laser-badge {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  padding: 0.18rem 0.58rem;
+  border-radius: 999px;
+  font-family: var(--site-sans);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  background: var(--site-accent-soft);
+  color: var(--site-accent);
+}
+
+.laser-badge small {
+  font-weight: 500;
+  opacity: 0.88;
+}
+
+.laser-badge--random {
+  background: var(--site-secondary-soft);
+  color: var(--site-secondary);
+}
+
+.laser-board--darkroom .laser-badge {
+  background: rgba(244, 63, 94, 0.18);
+  color: #fda4af;
+}
+
+.laser-board--darkroom .laser-badge--random {
+  background: rgba(56, 189, 248, 0.16);
+  color: #7dd3fc;
+}
+
+.laser-seed-copy {
+  padding: 0.15rem 0.48rem;
+  border: 1px solid var(--port-border);
+  border-radius: 6px;
+  background: transparent;
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--port-text);
+  cursor: pointer;
+}
+
+.laser-seed-copy:hover {
+  border-color: var(--site-accent);
+  color: var(--site-accent);
+}
+
+.laser-board__spec {
+  font-family: var(--site-sans);
+  font-size: var(--fs-xs);
+  color: var(--site-text-muted);
+}
+
+.laser-board--darkroom .laser-board__spec {
+  color: #94a3b8;
+}
+
+.laser-board__coord {
+  font-family: var(--lb-mono);
+  font-size: var(--fs-xs);
+  color: var(--site-text-muted);
+}
+
+.laser-board--darkroom .laser-board__coord {
+  color: #94a3b8;
+}
+
+.laser-theme-btn {
+  padding: 0.24rem 0.62rem;
+  border: 1px solid var(--port-border);
+  border-radius: 999px;
+  background: var(--port-bg);
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--port-text);
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.laser-theme-btn:hover {
+  border-color: var(--site-accent);
+}
+
+/* ── (N + 2) x (N + 2) Optical Bench Grid ── */
+.laser-bench {
+  --port-track: clamp(2.35rem, 4.4vw, 2.95rem);
+  display: grid;
+  grid-template-columns: var(--port-track) repeat(var(--grid-n), minmax(0, 1fr)) var(--port-track);
+  grid-template-rows: var(--port-track) repeat(var(--grid-n), minmax(0, 1fr)) var(--port-track);
+  gap: 0.28rem;
+  width: 100%;
+  max-width: 34rem;
+  aspect-ratio: 1;
+  margin: 0.15rem auto;
+  user-select: none;
+}
+
+.laser-corner {
+  display: grid;
+  place-items: center;
+  font-family: var(--lb-mono);
+  font-size: 0.75rem;
+  color: var(--site-border-strong);
+  opacity: 0.65;
+}
+
+.laser-board--darkroom .laser-corner {
+  color: #475569;
+}
+
+/* Perimeter Laser Emitter / Receiver Buttons */
+.laser-port {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.08rem;
+  padding: 0.12rem;
+  border: 1px solid var(--port-border);
+  border-radius: 7px;
+  background: var(--port-bg);
+  color: var(--port-text);
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.15s ease;
+}
+
+.laser-port:hover {
+  border-color: var(--site-accent);
+  box-shadow: 0 0 0 2px rgba(159, 18, 57, 0.13);
+}
+
+.laser-port__coord {
+  font-family: var(--lb-mono);
+  font-size: 0.62rem;
+  line-height: 1;
+  opacity: 0.78;
+}
+
+.laser-port__emitter {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.35;
+  transition: transform 0.15s ease, opacity 0.15s ease, background 0.15s ease;
+}
+
+.laser-port:hover .laser-port__emitter {
+  background: var(--site-accent);
+  opacity: 1;
+  transform: scale(1.3);
+}
+
+.laser-port.is-probed {
+  border-color: var(--ch-color, var(--site-accent));
+  background: color-mix(in srgb, var(--ch-color, var(--site-accent)) 11%, var(--chamber-bg));
+}
+
+.laser-port.is-focused {
+  box-shadow: 0 0 0 2.5px color-mix(in srgb, var(--ch-color, var(--site-accent)) 42%, transparent);
+  transform: scale(1.04);
+  z-index: 2;
+}
+
+.laser-port.is-matched::after {
+  content: "✓";
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 13px;
+  height: 13px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #059669;
+  color: #fff;
+  font-size: 0.54rem;
+  font-weight: 800;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+.laser-port.is-conflict::after {
+  content: "!";
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 13px;
+  height: 13px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #dc2626;
+  color: #fff;
+  font-size: 0.58rem;
+  font-weight: 800;
+}
+
+.laser-port.is-ghost-target {
+  animation: laser-target-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes laser-target-pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.25);
+  }
+  50% {
+    box-shadow: 0 0 0 5px rgba(245, 158, 11, 0.55);
+  }
+}
+
+.laser-port__pill {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.16rem;
+  line-height: 1;
+}
+
+.laser-port__pill strong {
+  font-family: var(--site-sans);
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--ch-color, var(--site-accent));
+}
+
+.laser-board--darkroom .laser-port__pill strong {
+  filter: brightness(1.32);
+}
+
+.laser-port__pill em {
+  font-style: normal;
+  font-family: var(--lb-mono);
+  font-size: 0.61rem;
+  font-weight: 600;
+  color: var(--port-text);
+}
+
+/* Center N x N Chamber */
+.laser-chamber {
+  position: relative;
+  border: 2px solid var(--chamber-border);
+  border-radius: 6px;
+  background: var(--chamber-bg);
+  overflow: hidden;
+  box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.04);
+}
+
+.laser-board.is-solved .laser-chamber {
+  border-color: #059669;
+  box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.16);
+}
+
+.laser-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--grid-n), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--grid-n), minmax(0, 1fr));
+  width: 100%;
+  height: 100%;
+}
+
+.laser-cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: none;
+  border-right: 1px solid var(--chamber-grid-line);
+  border-bottom: 1px solid var(--chamber-grid-line);
+  background: transparent;
+  cursor: pointer;
+  transition: background 0.1s ease;
+}
+
+.laser-cell.is-crosshair {
+  background: var(--chamber-crosshair);
+}
+
+.laser-cell:hover {
+  background: var(--chamber-cell-hover);
+}
+
+.laser-cell.is-selected {
+  box-shadow: inset 0 0 0 2px rgba(159, 18, 57, 0.52);
+}
+
+.laser-board--darkroom .laser-cell.is-selected {
+  box-shadow: inset 0 0 0 2px rgba(251, 113, 133, 0.72);
+}
+
+.laser-cell__cross {
+  font-family: var(--site-sans);
+  font-size: clamp(0.88rem, 1.8vw, 1.12rem);
+  font-weight: 500;
+  line-height: 1;
+  color: var(--cross-color);
+  pointer-events: none;
+}
+
+/* SVG Vector Laser & Mirror Layer */
+.laser-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.laser-ray {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.laser-ray--preview {
+  stroke: var(--site-secondary);
+  stroke-width: 4.5;
+  stroke-dasharray: 10 10;
+  opacity: 0.42;
+}
+
+.laser-board--darkroom .laser-ray--preview {
+  stroke: #7dd3fc;
+  opacity: 0.55;
+}
+
+.laser-ray-group {
+  transition: opacity 0.18s ease;
+}
+
+.laser-ray-group.is-dimmed {
+  opacity: 0.16;
+}
+
+.laser-ray-group.is-hypothesis .laser-ray--core {
+  stroke: var(--ray-color);
+  stroke-width: 5.5;
+  stroke-dasharray: 12 9;
+  opacity: 0.72;
+}
+
+.laser-ray-group.is-conflict .laser-ray--core {
+  stroke: #dc2626;
+  stroke-width: 6.5;
+  stroke-dasharray: 8 7;
+  opacity: 0.92;
+}
+
+.laser-ray-group.is-matched .laser-ray--glow,
+.laser-ray-group.is-focused .laser-ray--glow {
+  stroke: var(--ray-color);
+  stroke-width: 15;
+  opacity: 0.2;
+}
+
+.laser-board--darkroom .laser-ray-group.is-matched .laser-ray--glow,
+.laser-board--darkroom .laser-ray-group.is-focused .laser-ray--glow {
+  stroke-width: 18;
+  opacity: 0.34;
+}
+
+.laser-ray-group.is-matched .laser-ray--core {
+  stroke: var(--ray-color);
+  stroke-width: 6.5;
+  opacity: 0.94;
+}
+
+.laser-board--darkroom .laser-ray-group.is-matched .laser-ray--core,
+.laser-board--darkroom .laser-ray-group.is-hypothesis .laser-ray--core {
+  filter: brightness(1.22);
+}
+
+.laser-ray-group.is-focused .laser-ray--core {
+  stroke-width: 8;
+  opacity: 1;
+}
+
+.laser-ray-group.is-pulsing .laser-ray--core {
+  animation: laser-beam-flash 0.75s ease-out;
+}
+
+@keyframes laser-beam-flash {
+  0% {
+    stroke-width: 13;
+    opacity: 0.35;
+  }
+  40% {
+    stroke-width: 9.5;
+    opacity: 1;
+  }
+  100% {
+    stroke-width: 7;
+  }
+}
+
+/* 45° Silvered Mirrors */
+.laser-mirror__backing {
+  stroke: var(--mirror-backing);
+  stroke-width: 13;
+  stroke-linecap: round;
+  opacity: 0.55;
+}
+
+.laser-mirror__surface {
+  stroke: var(--mirror-surface);
+  stroke-width: 7.5;
+  stroke-linecap: round;
+}
+
+.laser-spark {
+  fill: #ffffff;
+  stroke: var(--spark-color, var(--site-accent));
+  stroke-width: 4.5;
+  opacity: 0.95;
+}
+
+/* Board Footer Legend */
+.laser-board__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem 0.9rem;
+  padding-top: 0.35rem;
+  border-top: 1px solid var(--site-border);
+  font-family: var(--site-sans);
+  font-size: 0.7rem;
+  color: var(--site-text-muted);
+}
+
+.laser-board--darkroom .laser-board__foot {
+  border-top-color: #1e293b;
+  color: #94a3b8;
+}
+
+.laser-legend,
+.laser-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.laser-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.laser-legend__line {
+  display: inline-block;
+  width: 1.15rem;
+  height: 0;
+  border-top: 2.5px solid var(--site-accent);
+}
+
+.laser-legend__line.is-dashed {
+  border-top-style: dashed;
+  border-top-color: var(--site-secondary);
+}
+
+.laser-board--darkroom .laser-legend__line.is-dashed {
+  border-top-color: #7dd3fc;
+}
+
+.laser-board--darkroom kbd {
+  border-color: #334155;
+  background: #1e293b;
+  color: #cbd5e1;
+}
+
+/* ── Right Control Panel ── */
+.laser-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  min-width: 0;
+}
+
+.laser-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.95rem 1.05rem;
+  border: 1px solid var(--site-border-strong);
+  border-radius: var(--lb-radius);
+  background: var(--site-surface);
+  box-shadow: var(--site-shadow-sm);
+}
+
+.laser-card__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
+.laser-telemetry__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.8rem;
+}
+
+.laser-telemetry__time {
+  margin-top: 0.12rem;
+  font-family: var(--lb-mono);
+  font-size: 1.55rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  color: var(--site-text);
+}
+
+.laser-telemetry__shots {
+  text-align: right;
+}
+
+.laser-shots-readout {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.25rem;
+  margin-top: 0.18rem;
+  font-family: var(--site-sans);
+  font-size: var(--fs-sm);
+  color: var(--site-text-muted);
+}
+
+.laser-shots-readout strong {
+  font-family: var(--lb-mono);
+  font-size: 1.25rem;
+  color: var(--site-text);
+}
+
+.laser-stars-preview {
+  margin-left: 0.25rem;
+  font-style: normal;
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  color: #b45309;
+}
+
+.laser-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 0.32rem;
+}
+
+.laser-progress__meta {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--site-sans);
+  font-size: var(--fs-xs);
+  color: var(--site-text-muted);
+}
+
+.laser-progress__meta .is-ready {
+  font-weight: 600;
+  color: #047857;
+}
+
+.laser-progress__meta .is-over {
+  font-weight: 600;
+  color: #dc2626;
+}
+
+.laser-progress__bar {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--n-200);
+  overflow: hidden;
+}
+
+.laser-progress__fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--site-secondary);
+  transition: width 0.2s var(--lb-ease), background 0.2s ease;
+}
+
+.laser-progress__fill.is-ready {
+  background: #059669;
+}
+
+.laser-progress__fill.is-over {
+  background: #dc2626;
+}
+
+.laser-victory {
+  display: flex;
+  flex-direction: column;
+  gap: 0.52rem;
+  padding: 0.78rem 0.85rem;
+  border: 1px solid rgba(5, 150, 105, 0.35);
+  border-radius: 8px;
+  background: rgba(5, 150, 105, 0.07);
+  font-family: var(--site-sans);
+}
+
+.laser-victory__head {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: var(--fs-sm);
+  color: #065f46;
+}
+
+.laser-victory__stars {
+  font-size: 0.95rem;
+  color: #b45309;
+}
+
+.laser-victory__stats {
+  margin: 0;
+  font-size: var(--fs-xs);
+  color: var(--site-text-secondary);
+}
+
+.laser-pill-tag {
+  display: inline-block;
+  margin-left: 0.35rem;
+  padding: 0.08rem 0.42rem;
+  border-radius: 999px;
+  background: var(--site-accent-soft);
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: var(--site-accent);
+}
+
+.laser-victory__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.42rem;
+}
+
+.laser-notice {
+  margin: 0;
+  padding: 0.58rem 0.75rem;
+  border-radius: var(--lb-radius-sm);
+  font-family: var(--site-sans);
+  font-size: var(--fs-xs);
+  line-height: 1.52;
+}
+
+.laser-notice.is-info {
+  border: 1px solid color-mix(in srgb, var(--site-secondary) 28%, transparent);
+  background: var(--site-secondary-soft);
+  color: var(--site-secondary);
+}
+
+.laser-notice.is-warn {
+  border: 1px solid color-mix(in srgb, var(--site-accent) 32%, transparent);
+  background: var(--site-accent-soft);
+  color: var(--a-600);
+}
+
+.laser-notice.is-success {
+  border: 1px solid rgba(5, 150, 105, 0.32);
+  background: rgba(5, 150, 105, 0.08);
+  color: #065f46;
+}
+
+/* Brushes & Toggles */
+.laser-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.32rem;
+}
+
+.laser-chip-toggle {
+  padding: 0.16rem 0.52rem;
+  border: 1px solid var(--site-border-strong);
+  border-radius: 999px;
+  background: var(--n-100);
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--site-text-muted);
+  cursor: pointer;
+}
+
+.laser-chip-toggle.is-on {
+  border-color: color-mix(in srgb, var(--site-secondary) 38%, transparent);
+  background: var(--site-secondary-soft);
+  color: var(--site-secondary);
+}
+
+.laser-brushes {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.38rem;
+}
+
+.laser-brush {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.1rem;
+  padding: 0.42rem 0.25rem;
+  border: 1px solid var(--site-border-strong);
+  border-radius: 8px;
+  background: var(--n-50);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.laser-brush:hover:not(:disabled) {
+  border-color: var(--site-secondary);
+}
+
+.laser-brush.is-active {
+  border-color: var(--site-accent);
+  background: var(--site-accent-soft);
+  color: var(--site-accent);
+}
+
+.laser-brush__sym {
+  font-family: var(--lb-mono);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.laser-brush__lbl {
+  font-size: 0.68rem;
+  font-weight: 600;
+}
+
+.laser-actions-row {
+  display: grid;
+  grid-template-columns: 1.35fr 0.8fr 0.95fr;
+  gap: 0.38rem;
+}
+
+/* Random Generator Card */
+.laser-gen-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.laser-gen-toggle__title {
+  display: block;
+  margin-top: 0.12rem;
+  font-size: var(--fs-sm);
+  color: var(--site-text);
+}
+
+.laser-gen-toggle__chev {
+  display: grid;
+  place-items: center;
+  width: 1.55rem;
+  height: 1.55rem;
+  border: 1px solid var(--site-border-strong);
+  border-radius: 6px;
+  background: var(--n-50);
+  font-family: var(--lb-mono);
+  font-size: 0.9rem;
+  color: var(--site-text-secondary);
+}
+
+.laser-gen-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.72rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--site-border);
+}
+
+.laser-gen-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.laser-gen-field__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-family: var(--site-sans);
+  font-size: var(--fs-xs);
+  color: var(--site-text-secondary);
+}
+
+.laser-gen-readout strong {
+  font-family: var(--lb-mono);
+  font-size: 0.92rem;
+  color: var(--site-accent);
+}
+
+.laser-gen-slider-row {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.laser-step-btn {
+  width: 1.85rem;
+  height: 1.85rem;
+  border: 1px solid var(--site-border-strong);
+  border-radius: 6px;
+  background: var(--n-50);
+  font-family: var(--lb-mono);
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.laser-step-btn:hover:not(:disabled) {
+  border-color: var(--site-accent);
+  color: var(--site-accent);
+}
+
+.laser-slider {
+  flex: 1;
+  accent-color: var(--site-accent);
+  cursor: pointer;
+}
+
+.laser-gen-sublabel {
+  font-family: var(--site-sans);
+  font-size: 0.68rem;
+  color: var(--site-text-muted);
+}
+
+.laser-size-pills {
+  display: grid;
+  grid-template-columns: 1.35fr repeat(4, minmax(0, 1fr));
+  gap: 0.3rem;
+}
+
+.laser-size-pills button {
+  padding: 0.28rem 0.2rem;
+  border: 1px solid var(--site-border-strong);
+  border-radius: 6px;
+  background: var(--n-50);
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--site-text-secondary);
+  cursor: pointer;
+}
+
+.laser-size-pills button.is-active {
+  border-color: var(--site-secondary);
+  background: var(--site-secondary);
+  color: #ffffff;
+}
+
+.laser-gen-actions {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 0.42rem;
+}
+
+/* Probed Channels Log */
+.laser-channels-empty {
+  margin: 0;
+  padding: 0.65rem 0.75rem;
+  border: 1px dashed var(--site-border-strong);
+  border-radius: 6px;
+  background: var(--n-50);
+  font-family: var(--site-sans);
+  font-size: var(--fs-xs);
+  line-height: 1.55;
+  color: var(--site-text-muted);
+}
+
+.laser-channel-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  max-height: 13.5rem;
+  overflow-y: auto;
+}
+
+.laser-channel-item {
+  display: grid;
+  grid-template-columns: 1.55rem minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.45rem;
+  width: 100%;
+  padding: 0.34rem 0.55rem;
+  border: 1px solid var(--site-border);
+  border-radius: 7px;
+  background: var(--n-50);
+  font-size: var(--fs-xs);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+
+.laser-channel-item:hover,
+.laser-channel-item.is-active {
+  border-color: var(--ch-color, var(--site-accent));
+  background: color-mix(in srgb, var(--ch-color, var(--site-accent)) 8%, var(--site-surface));
+}
+
+.laser-channel-item__tag {
+  display: grid;
+  place-items: center;
+  height: 1.32rem;
+  border-radius: 4px;
+  background: var(--ch-color, var(--site-accent));
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 0.68rem;
+}
+
+.laser-channel-item__pair {
+  font-family: var(--lb-mono);
+  font-weight: 600;
+  color: var(--site-text);
+}
+
+.laser-channel-item__pair small {
+  margin: 0 0.15rem;
+  opacity: 0.55;
+}
+
+.laser-channel-item__len {
+  font-family: var(--lb-mono);
+  font-size: 0.68rem;
+  color: var(--site-text-muted);
+}
+
+.laser-channel-item__state {
+  font-family: var(--lb-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--site-text-muted);
+}
+
+.laser-channel-item.is-matched .laser-channel-item__state {
+  color: #059669;
+}
+
+.laser-channel-item.is-conflict .laser-channel-item__state {
+  color: #dc2626;
+}
+
+/* ── Bottom Editorial Primer ── */
+.laser-primer {
+  margin-top: 1.65rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--site-border-strong);
+}
+
+.laser-primer__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-bottom: 0.85rem;
+}
+
+.laser-primer__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.95rem;
+}
+
+.laser-primer__grid article {
+  padding: 0.88rem 1rem;
+  border: 1px solid var(--site-border);
+  border-radius: 8px;
+  background: var(--site-surface);
+}
+
+.laser-primer__step {
+  display: block;
+  margin-bottom: 0.32rem;
+  font-family: var(--site-sans);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--site-accent);
+}
+
+.laser-primer__grid p {
+  margin: 0;
+  font-family: var(--site-sans);
+  font-size: var(--fs-xs);
+  line-height: 1.6;
+  color: var(--site-text-secondary);
+}
+
+/* ── Tabbed Modal Reference Sheet (100 Levels / Guide / Stats) ── */
+.laser-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: 1.25rem;
+  background: rgba(28, 25, 23, 0.42);
+  backdrop-filter: blur(3px);
+}
+
+.laser-sheet {
+  display: flex;
+  flex-direction: column;
+  width: min(52rem, 100%);
+  max-height: min(84vh, 46rem);
+  border: 1px solid var(--site-border-strong);
+  border-radius: 12px;
+  background: var(--site-bg);
+  box-shadow: 0 24px 64px rgba(28, 25, 23, 0.22);
+  overflow: hidden;
+}
+
+.laser-sheet__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 1.15rem;
+  border-bottom: 1px solid var(--site-border-strong);
+  background: var(--site-surface);
+}
+
+.laser-sheet__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.laser-sheet__tab {
+  padding: 0.36rem 0.82rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--site-text-muted);
+  cursor: pointer;
+}
+
+.laser-sheet__tab.is-active {
+  border-color: var(--site-accent);
+  background: var(--site-accent-soft);
+  color: var(--site-accent);
+}
+
+.laser-sheet__close {
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--site-border);
+  border-radius: 6px;
+  background: var(--n-50);
+  font-size: 1.15rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.laser-sheet__body {
+  padding: 1.15rem 1.25rem 1.35rem;
+  overflow-y: auto;
+}
+
+/* 100 Levels Grid */
+.laser-levels {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.laser-levels__summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0.75rem 0.95rem;
+  border: 1px solid var(--site-border);
+  border-radius: 8px;
+  background: var(--site-surface);
+}
+
+.laser-levels__headline {
+  margin: 0.15rem 0 0;
+  font-family: var(--site-sans);
+  font-size: var(--fs-sm);
+}
+
+.laser-chapter-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.laser-chapter-pill {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.28rem;
+  padding: 0.3rem 0.68rem;
+  border: 1px solid var(--site-border-strong);
+  border-radius: 999px;
+  background: var(--site-surface);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--site-text-secondary);
+  cursor: pointer;
+}
+
+.laser-chapter-pill small {
+  font-family: var(--lb-mono);
+  font-size: 0.64rem;
+  opacity: 0.75;
+}
+
+.laser-chapter-pill.is-active {
+  border-color: var(--site-secondary);
+  background: var(--site-secondary);
+  color: #ffffff;
+}
+
+.laser-chapter-desc {
+  margin: 0;
+  padding: 0.6rem 0.85rem;
+  border-left: 3px solid var(--site-secondary);
+  background: var(--site-secondary-soft);
+  font-family: var(--site-sans);
+  font-size: var(--fs-xs);
+  line-height: 1.55;
+  color: var(--site-text-secondary);
+}
+
+.laser-levels__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7.6rem, 1fr));
+  gap: 0.5rem;
+}
+
+.laser-level-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.18rem;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--site-border-strong);
+  border-radius: 8px;
+  background: var(--site-surface);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.14s ease, transform 0.14s ease;
+}
+
+.laser-level-tile:hover {
+  border-color: var(--site-secondary);
+  transform: translateY(-1px);
+}
+
+.laser-level-tile.is-current {
+  border-color: var(--site-accent);
+  box-shadow: 0 0 0 2px var(--site-accent-soft);
+}
+
+.laser-level-tile.is-solved {
+  background: rgba(5, 150, 105, 0.045);
+}
+
+.laser-level-tile__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.laser-level-tile__num {
+  font-family: var(--lb-mono);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--site-text);
+}
+
+.laser-level-tile__stars {
+  font-size: 0.68rem;
+  color: #b45309;
+}
+
+.laser-level-tile__spec {
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--site-text-secondary);
+}
+
+.laser-level-tile__best {
+  font-family: var(--lb-mono);
+  font-size: 0.63rem;
+  color: var(--site-text-muted);
+}
+
+/* Guide & Stats Tabs */
+.laser-guide-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+  font-family: var(--site-sans);
+}
+
+.laser-guide-sheet__intro {
+  margin: 0;
+  font-size: var(--fs-sm);
+  line-height: 1.65;
+  color: var(--site-text-secondary);
+}
+
+.laser-theorems {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.laser-theorem {
+  padding: 0.85rem 0.95rem;
+  border: 1px solid var(--site-border);
+  border-radius: 8px;
+  background: var(--site-surface);
+}
+
+.laser-theorem__idx {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--site-accent);
+}
+
+.laser-theorem h3 {
+  margin: 0.2rem 0 0.38rem;
+  font-family: var(--site-sans);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  font-style: normal;
+}
+
+.laser-theorem p {
+  margin: 0;
+  font-size: var(--fs-xs);
+  line-height: 1.6;
+  color: var(--site-text-secondary);
+}
+
+.laser-stats-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  font-family: var(--site-sans);
+}
+
+.laser-stats-cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin: 0;
+}
+
+.laser-stats-cards div {
+  padding: 0.72rem 0.85rem;
+  border: 1px solid var(--site-border);
+  border-radius: 8px;
+  background: var(--site-surface);
+}
+
+.laser-stats-cards dt {
+  font-size: 0.68rem;
+  color: var(--site-text-muted);
+}
+
+.laser-stats-cards dd {
+  margin: 0.2rem 0 0;
+  font-family: var(--lb-mono);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.laser-stats-cards dd small {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--site-text-muted);
+}
+
+.laser-stats-block {
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--site-border);
+  border-radius: 8px;
+  background: var(--site-surface);
+}
+
+.laser-stats-block h3 {
+  margin: 0 0 0.55rem;
+  font-family: var(--site-sans);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  font-style: normal;
+}
+
+.laser-seed-form {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.laser-seed-input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.38rem 0.7rem;
+  border: 1px solid var(--site-border-strong);
+  border-radius: 6px;
+  background: var(--n-50);
+  font-family: var(--lb-mono);
+  font-size: var(--fs-xs);
+}
+
+.laser-chapter-bars {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.48rem;
+}
+
+.laser-chapter-bars li {
+  display: grid;
+  grid-template-columns: 9.5rem minmax(0, 1fr) 5.5rem;
+  align-items: center;
+  gap: 0.65rem;
+  font-size: var(--fs-xs);
+}
+
+.laser-chapter-bars__track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--n-200);
+  overflow: hidden;
+}
+
+.laser-chapter-bars__fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--site-accent);
+}
+
+.laser-chapter-bars__val {
+  font-family: var(--lb-mono);
+  text-align: right;
+  color: var(--site-text-muted);
+}
+
+.laser-random-log {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.38rem;
+  font-size: var(--fs-xs);
+}
+
+.laser-random-log li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.35rem 0;
+  border-bottom: 1px solid var(--site-border);
+}
+
+.laser-stats-block--backup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.laser-stats-block--backup p {
+  margin: 0;
+  font-size: var(--fs-xs);
+  color: var(--site-text-muted);
+}
+
+.laser-backup-msg {
+  margin-top: 0.25rem;
+  color: #047857;
+  font-weight: 600;
+}
+
+.laser-backup-btns {
+  display: flex;
+  gap: 0.45rem;
+}
+
+.laser-upload-lbl {
+  cursor: pointer;
+}
+
+/* ── Layered Responsive Breakpoints ── */
+@media (max-width: 959px) {
+  .laser-workbench {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .laser-primer__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .laser-theorems {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .laser-stats-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 639px) {
+  .laser-board {
+    padding: 0.75rem 0.65rem 0.85rem;
+  }
+
+  .laser-bench {
+    --port-track: 2.05rem;
+    gap: 0.16rem;
+  }
+
+  .laser-port__coord {
+    font-size: 0.55rem;
+  }
+
+  .laser-port__pill strong {
+    font-size: 0.62rem;
+  }
+
+  .laser-port__pill em {
+    font-size: 0.54rem;
+  }
+
+  .laser-shortcuts {
+    display: none;
+  }
+
+  .laser-actions-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .laser-chapter-bars li {
+    grid-template-columns: minmax(0, 1fr) 5rem;
+  }
+
+  .laser-chapter-bars__track {
+    grid-column: 1 / -1;
+    order: 3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .laser-app *,
+  .laser-app *::before,
+  .laser-app *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .laser-btn:hover:not(:disabled),
+  .laser-quick-random:hover:not(:disabled),
+  .laser-level-tile:hover {
+    transform: none;
+  }
+}

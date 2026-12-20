@@ -15,7 +15,7 @@ Applies to English pages (`/`, `/cv`, `/miscellaneous`, `/collections/*`, galler
 
 ## 2. Chinese Long-Form Notes, Blog Posts & Interactive Demo Copy
 
-Applies to Chinese articles and tutorials (`learning/hello-agent/**`, `learning/my-notes/**`, Chinese posts in `docs/blog/**`) as well as Chinese UI/explanatory copy inside interactive components (`TokenizerDemo`, `SudokuDemo`, `KnowledgePlanet`):
+Applies to Chinese articles and tutorials (`learning/hello-agent/**`, `learning/my-notes/**`, Chinese posts in `docs/blog/**`) as well as Chinese UI/explanatory copy inside interactive components (`TokenizerDemo`, `SudokuDemo`, `LaserBoxDemo`, `KnowledgePlanet`):
 
 - Use standard Chinese full-width punctuation in Chinese prose (`，。：；？！（）「」——`), while keeping code spans, LaTeX math (`$...$` / `$$...$$`), URLs, and English identifiers in ASCII punctuation.
 - Keep unordered list markers as `-` (ordered steps may use `1. 2. 3.`).

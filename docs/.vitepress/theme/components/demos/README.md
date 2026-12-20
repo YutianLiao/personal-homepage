@@ -35,3 +35,17 @@ Gallery 卡片与截图：`docs/.vitepress/gallery-sections.ts` + `docs/public/g
   - `localStorage` (`sudoku-records-v1` / `sudoku-history-v1` / `sudoku-storage-mode-v1`)：最佳用时、历史记录与存储模式
   - `indexedDB` (`sudoku-lab-db`) + File System Access API：Chrome/Edge 可选本地文件双向同步，其余浏览器自动降级为 `localStorage`
 - **题库**：`npm run prepare:sudoku` 生成分片至 `docs/.vitepress/theme/data/sudoku/`（按难度懒加载）
+
+---
+
+## Laser Box (`/demos/laser-box/`)
+
+- **核心组件**（`laser-box/`）：
+  - `LaserBoxDemo.vue`（100 关主线与随机实验室调度、底部三步光学扣除速览）
+  - `LaserBoard.vue`（`(N+2)×(N+2)` 四周脉冲激光端口 + 中心 `N×N` 网格 + 顶层高精度 SVG 矢量激光折线、`45°` 镀银斜镜与反射高光图层、暖石/暗室双光学主题）
+  - `LaserControlPanel.vue`（独立计时器、Par 星级标尺、落子画笔切换、贯通线一键排空 `×`、ToF 光程 / 硬核盲测开关、`1–16` 面镜子时间分片无卡顿随机唯一解生成器、已测光路通道聚光清单）、`LaserTimer.vue`
+  - `LaserDrawer.vue`（5 章 × 20 关共 100 关渐进式选关面板、四条核心几何光学扣除定律指南、个人战绩与种子码复现/JSON 备份）
+- **引擎与状态**：`chapters.ts`、`engine/laser-engine.ts`（位运算光线追踪 + MRV 光程剪枝精确唯一解求解器 + 时间分片随机生成器）、`composables/{useLaserGame,useLaserRecords}.ts`
+- **样式**：`laser-box/laser-box.css`（随组件按需加载；`<960px` 暗箱与控制面板上下堆叠）
+- **存储模型**：`localStorage`（`laser-box-records-v1` / `laser-box-random-v1`）保存 100 关最佳探测枪数、星级、用时与随机种子历史，支持 JSON 导出导入
+- **题库**：`npm run prepare:laser` 确定性生成并校验 100 道严格唯一解关卡至 `docs/.vitepress/theme/data/laser-box/puzzles.json`（由 `site-plugins.test.mjs` 自动校验光路对合性、100% 格点受光与章节难度单调递增）
