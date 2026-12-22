@@ -4,12 +4,12 @@
 
 - **AI Algorithm Engineer** | Huawei, ICT Business Group, Global Technical Services (GTS)
   - Research, development, and deployment of decision-making and reasoning algorithms - spanning reinforcement learning, graph-based methods, and multi-agent systems - for autonomous driving behavior prediction, telecom network scheduling, and data center resource optimization.
-- **AI Engineer Intern** | Huawei, Global Technical Services (GTS) (`2025/07 - 2025/09`)
+- **AI Engineer Intern** | Huawei, Global Technical Services (GTS) (2025/07 - 2025/09)
 
 ## Education
 
-- **M.Sc. in Mathematics** | Technical University of Munich (TUM) (`2025/10`)
-- **B.Sc. (Hons) in Mathematics** | University of Warwick (`2022/07`)
+- **M.Sc. in Mathematics** | Technical University of Munich (TUM) (2025/10)
+- **B.Sc. (Hons) in Mathematics** | University of Warwick (2022/07)
 
 ## Research Interests
 

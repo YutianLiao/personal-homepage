@@ -18,6 +18,7 @@ Applies to English pages (`/`, `/cv`, `/miscellaneous`, `/collections/*`, galler
 Applies to Chinese articles and tutorials (`learning/hello-agent/**`, `learning/my-notes/**`, Chinese posts in `docs/blog/**`) as well as Chinese UI/explanatory copy inside interactive components (`TokenizerDemo`, `SudokuDemo`, `LaserBoxDemo`, `KnowledgePlanet`):
 
 - Use standard Chinese full-width punctuation in Chinese prose (`，。：；？！（）「」——`), while keeping code spans, LaTeX math (`$...$` / `$$...$$`), URLs, and English identifiers in ASCII punctuation.
+- Chinese prose pages (`learning/hello-agent/**`) open with an H1 matching the frontmatter `title` and set `pageClass: zh-prose` so headings and callouts render upright.
 - Keep unordered list markers as `-` (ordered steps may use `1. 2. 3.`).
 - Do not mix half-width `,` or `:` inside pure Chinese sentences (including `config.ts` site metadata).
 

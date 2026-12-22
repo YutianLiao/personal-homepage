@@ -8,7 +8,7 @@ const props = defineProps<{ details?: string }>();
 
 const { frontmatter } = useData();
 
-const PREVIEW_CHARS = 152;
+const PREVIEW_CHARS = 340;
 
 function truncatePreview(text: string, max = PREVIEW_CHARS): string {
   const t = text.trim().replace(/\s+/g, " ");

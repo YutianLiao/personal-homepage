@@ -49,7 +49,7 @@ description: >-
 
 先按类型建内容源,再补注册与导航,最后收尾。
 
-- **Learning 文章**:在 `learning/{module}/NN-slug/` 下加 `NN-标题.md`(frontmatter 里写 `title:`);新分部需建 `NN-slug/part.json`(`{"title": "分部名"}`)。→ `npm run build:learning-modules`。sidebar 与 Prev/Next 自动生成,无需碰 `config.ts`。
+- **Learning 文章**:在 `learning/{module}/NN-slug/` 下加 `NN-标题.md`(frontmatter 里写 `title:`;中文文章同时写 `pageClass: zh-prose`,并在 frontmatter 后以 `# 标题` 起首);新分部需建 `NN-slug/part.json`(`{"title": "分部名"}`)。→ `npm run build:learning-modules`。sidebar 与 Prev/Next 自动生成,无需碰 `config.ts`。
 - **My Notes 笔记**:在 `learning/my-notes/` 下加 `NN-topic.md`(一页是一篇完整笔记,frontmatter 写 `title:`)→ 在 `learning/my-notes/index.md` 增加 overview 链接 → `npm run build:learning-modules`。不要创建分部目录。
 - **新 Learning 模块**:`learning-modules.json` 注册 `{id,title,sourceDir,route}`(水平顶栏 `module-top-navs.ts` 与 Learning 激活前缀会自动接入)→ 建 `learning/{id}/index.md` 及分部 → 在 `gallery-sections.ts` 的 `learning.items` 加模块卡片与截图 → 运行 `npm run check`。
 - **Demo**:在 `docs/.vitepress/theme/components/demos/{id}/` 实现组件与按需专属 CSS → 在 `theme/index.ts` 用 `createAsyncDemo` 注册组件标签 → 建 `docs/demos/{id}/index.md`(`layout: page`、`pageClass: demo-page`、`outline: false`、内嵌 `<demo-xxx/>`)→ 在 `gallery-sections.ts` 加卡片与 WebP 截图 → 更新 `theme/components/demos/README.md`。

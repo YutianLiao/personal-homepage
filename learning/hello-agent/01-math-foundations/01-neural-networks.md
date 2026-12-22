@@ -1,7 +1,10 @@
 ---
 title: 神经网络基础
 description: Hello Agent · 第一部分：数学基础 — 前馈网络、反向传播与序列建模动机
+pageClass: zh-prose
 ---
+
+# 神经网络基础
 
 从**标量函数拟合**到**多层感知机（MLP, Multi-Layer Perceptron）**，理解后续 RNN、LSTM、Attention 的共同语言：向量、矩阵乘法、非线性与梯度下降。
 

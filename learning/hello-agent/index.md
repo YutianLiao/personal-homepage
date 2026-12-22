@@ -1,6 +1,7 @@
 ---
 title: Hello Agent
 description: 从序列建模到 Agent 系统的长文学习笔记。
+pageClass: zh-prose
 ---
 
 # Hello Agent

@@ -1,7 +1,10 @@
 ---
 title: RNN 与长期依赖
 description: Hello Agent · 第一部分：数学基础 — 循环网络、BPTT 与梯度问题
+pageClass: zh-prose
 ---
+
+# RNN 与长期依赖
 
 **循环神经网络（RNN, Recurrent Neural Network）** 在每一步读入序列中的一个元素，并维护一个**隐藏状态（hidden state）** $h_t$——可理解为「到目前为止读过的内容的压缩摘要」。
 

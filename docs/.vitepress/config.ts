@@ -105,7 +105,7 @@ export default defineConfig({
       provider: "local"
     },
     footer: {
-      message: "Built with Markdown and VitePress.",
+      message: "Written in Markdown. Set in Source Serif 4 and Source Sans 3.",
       copyright: "Copyright © 2026 Yutian Liao"
     }
   }

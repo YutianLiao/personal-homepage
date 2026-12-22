@@ -6,6 +6,7 @@
         :alt="item.alt ?? `Family photo ${i + 1}`"
         :width="item.width"
         :height="item.height"
+        :style="item.position ? { objectPosition: item.position } : undefined"
         loading="lazy"
         decoding="async"
       />
@@ -20,7 +21,7 @@ import { withBase } from "vitepress";
 const items = [
   { src: withBase("/images/family-1.webp"), alt: "Family photo 1", width: 545, height: 800 },
   { src: withBase("/images/family-2.webp"), alt: "Family photo 2", width: 757, height: 800 },
-  { src: withBase("/images/family-3.webp"), alt: "Family photo 3", width: 369, height: 800 }
+  { src: withBase("/images/family-3.webp"), alt: "Family photo 3", width: 369, height: 655, position: "center 42%" }
 ];
 </script>
 

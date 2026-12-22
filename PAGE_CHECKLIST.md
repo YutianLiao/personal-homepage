@@ -6,13 +6,14 @@
 
 | 字段 | 值 |
 | --- | --- |
-| **已检查到 (commit)** | `86ce4c3`（含 2026-12-21 新增 Laser Box 黑箱激光反射推理 Demo） |
-| **完整 hash** | `86ce4c3368b57ed7d642544e97acfd9ec5e02703` |
-| **检查日期** | 2026-12-21 |
+| **已检查到 (commit)** | `fbbb757`（Laser Box Demo 基线，2026-12-22 审美细节打磨基于此） |
+| **完整 hash** | `fbbb757b68d82dd06be15b8d3fa6b79b61f0ec91` |
+| **检查日期** | 2026-12-22 |
 
 ## 待目视确认项（验完即清）
 
-- [x] **通用布局与排版美学**（2026-12-14，桌面 1440×900 + 手机 390×844 浏览器验收通过）：精致紧凑学术字阶生效（正文 `15px / 1.62`、`h1` 约 `29px`、`h2` `20px`、顶栏 `56px`、张载四句 `10.5px` SSR 直出），桌面顶栏 GitHub 分割线与 `On this page` 偏差 `0 px`，首页首屏一屏覆盖 Hero + 三大 Section + Timeline 标题，手机抽屉紧贴 `y=56px` 且完全不透明、全站零横向溢出
+- [x] **审美细节打磨**（2026-12-22，桌面 1440×900 + 手机 390×844 浏览器验收通过）：全局绯红焦点环 / 选区色 / 细滚动条 / 打印样式；中文文章（`zh-prose`）标题直立且补齐 `h1`；顶栏下拉组 chevron 与不透明下拉卡片；Gallery 悬停仅标题变色、奇数卡片最后一张通栏；手机 Mermaid 横向滚动；首页去重复分割线、右栏线稿统一石墨灰、Biography 预览 3–4 行、隐藏空的 Publications；自定义 404、页脚文案、`/cv` 日期去代码药丸、Miscellaneous 第 3 张照片去黑边；4 张陈旧 Gallery 封面（Learning Archive / Knowledge Planet / Hello Agent / My Notes）重拍为当前设计
+- [x] **通用布局与排版美学**（2026-12-14，桌面 1440×900 + 手机 390×844 浏览器验收通过）：精致紧凑学术字阶生效（正文 `15px / 1.62`、`h1` 约 `29px`、`h2` `20px`、顶栏 `56px`、张载四句 `10.5px` SSR 直出），桌面顶栏 GitHub 分割线与 `On this page` 偏差 `0 px`，首页首屏一屏覆盖 Hero + Biography + Areas of Interest + Timeline 标题，手机抽屉紧贴 `y=56px` 且完全不透明、全站零横向溢出
 - [x] **Home (`/`)**（2026-12-14）：`rainbow.webp`（49 KB）、右侧数学水印、Biography 弹窗（Focus Trap + Esc）、5 条完整 Timeline 均验收通过
 - [x] **Learning & 数学/流程图 (`/hello-agent/*`)**（2026-12-14）：构建期 KaTeX 公式（0 `.katex-error`）与 6 张学术风 Mermaid SVG 流程图、Alan Turing 素描、`ModuleTopNav` 悬停+点击锁定均验收通过
 - [x] **Knowledge Planet (`/interest-journey/knowledge-planet`)**（2026-12-14）：深空顶栏一体化、低负载渐变星云、3 条修正后的拉马努金/Eisenstein 公式、主题分布点击筛选、Top K 点击聚焦与详情浮层均验收通过

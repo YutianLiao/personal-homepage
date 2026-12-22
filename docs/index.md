@@ -23,8 +23,9 @@ homeSections:
   - title: Biography
   - title: Areas of Interest
     details: AI, Combinatorial Optimization and Integer Programming, Operations Research and Operations Management, Combinatorics & Graph Theory, Theoretical Computer Science, Economic Theory, Probability Theory.
-  - title: Publications & Events
-    details: Selected publications and upcoming events are currently being curated and will be updated soon.
+# "Publications & Events" section is intentionally hidden until real entries exist:
+#   - title: Publications & Events
+#     details: <selected publications and talks>
 ---
 
 <section class="home-timeline-module" aria-labelledby="home-timeline-heading">

@@ -62,8 +62,8 @@
   margin: 0.1rem 0 -0.5rem;
   object-fit: cover;
   object-position: center 56%;
-  opacity: 0.84;
-  filter: saturate(0.88) contrast(0.96);
+  opacity: 0.92;
+  filter: saturate(1) contrast(1);
   mix-blend-mode: multiply;
   -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
   mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
@@ -297,6 +297,9 @@
   font-style: normal;
   color: var(--site-text-muted);
   margin: 0 0 0.2rem;
+  /* VitePress's default `.vp-doc h2` adds its own top rule + padding on the home page; the section already has one. */
+  padding-top: 0;
+  border-top: none;
 }
 
 .VPHome .home-timeline-heading::after {
@@ -403,9 +406,9 @@
 /* 几何 — 精确锚定在 Biography 底部分割线右侧（纯 CSS，0 JS 跳动） */
 .home-features-custom .item--bio .home-math-piece--geometry {
   right: 0;
-  bottom: calc(min(144px, 18vw) / -2);
+  bottom: 0.7rem;
   width: var(--home-math-rail-w);
-  height: min(144px, 18vw);
+  height: min(116px, 14.5vw);
 }
 
 .home-features-custom .item--bio .home-math-piece--geometry .home-math-piece__art {
@@ -425,8 +428,8 @@
 }
 
 .home-timeline-inner .home-math-piece--mobius .home-math-piece__art {
-  opacity: 1;
-  filter: contrast(1.45) brightness(0.92);
+  opacity: 0.5;
+  filter: none;
   -webkit-mask-image: radial-gradient(ellipse 98% 98% at 50% 50%, #000 88%, transparent 100%);
   mask-image: radial-gradient(ellipse 98% 98% at 50% 50%, #000 88%, transparent 100%);
 }

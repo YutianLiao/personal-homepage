@@ -1,7 +1,10 @@
 ---
 title: LSTM 门控记忆
 description: Hello Agent · 第一部分：数学基础 — 长短期记忆网络、训练与局限
+pageClass: zh-prose
 ---
+
+# LSTM 门控记忆
 
 **长短期记忆网络（LSTM, Long Short-Term Memory）**（Hochreiter & Schmidhuber, 1997）通过**门控（gating）** 与独立的 **cell state（细胞状态）** $c_t$，缓解标准 RNN 的梯度消失，使长距离依赖在**优化层面**变得可行——Sutskever (2014) Seq2Seq 即建立在 4 层 LSTM 之上。
 

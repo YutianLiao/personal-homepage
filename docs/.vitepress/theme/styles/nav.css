@@ -549,6 +549,26 @@
   transition: color 150ms ease;
 }
 
+/* Subtle chevron: tells dropdown groups apart from plain links. */
+.gallery-nav-group__label::after {
+  content: "";
+  flex: 0 0 auto;
+  width: 0.32rem;
+  height: 0.32rem;
+  margin: -0.14rem 0 0 0.4rem;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  opacity: 0.55;
+  transform: rotate(45deg);
+  transition: transform 180ms ease, opacity 150ms ease;
+}
+
+.gallery-nav-group.open .gallery-nav-group__label::after {
+  margin-top: 0.1rem;
+  opacity: 0.9;
+  transform: rotate(225deg);
+}
+
 .gallery-nav-group:hover .gallery-nav-group__label,
 .gallery-nav-group:focus-within .gallery-nav-group__label,
 .gallery-nav-group.active .gallery-nav-group__label {
@@ -568,9 +588,8 @@
   padding: 0.45rem;
   border: 1px solid var(--site-border-strong);
   border-radius: calc(var(--site-radius) + 2px);
-  background: color-mix(in srgb, var(--site-bg) 96%, transparent);
+  background: var(--site-surface);
   box-shadow: var(--site-shadow-md);
-  backdrop-filter: blur(14px);
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -743,10 +762,9 @@
   margin: 0;
   border: 1px solid var(--site-border-strong);
   border-radius: calc(var(--site-radius) + 1px);
-  background: color-mix(in srgb, var(--site-bg) 96%, transparent);
+  background: var(--site-surface);
   background-clip: padding-box;
   box-shadow: var(--site-shadow-md);
-  backdrop-filter: blur(12px);
   opacity: 0;
   visibility: hidden;
   pointer-events: none;

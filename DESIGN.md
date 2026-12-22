@@ -59,8 +59,18 @@
 - **解析优先级**：单页 frontmatter `scientist: "<id>"`（或 `scientist: false` 禁用） → 按最长路由前缀匹配 `sections`。
 - **素材规范**：存放于 `docs/public/decorative/scientist-sketches/{id}.webp`（360×540 压缩 WebP，白底灰线铅笔素描），经 `npm run check` 自动校验映射与图片存在性。
 
+## 交互细节与可达性
+
+- **焦点环**：除 Knowledge Planet 外，所有 `a` / `button` / `summary` / 表单控件 / `[role="button"]` / `[tabindex]` 的 `:focus-visible` 统一为 `2px` 绯红轮廓 + `3px` 偏移；选择器用 `:where()`（零权重），组件自有焦点样式仍可覆盖。
+- **选区与滚动条**：`::selection` 为绯红 `16%` 透明底；根滚动条 `scrollbar-width: thin` + 暖灰滑块（Knowledge Planet 保留深空原生样式）。
+- **打印**：`@media print` 隐藏顶栏、页脚、右栏、翻页器与数学水印，文档退化为单栏，外链追加 URL，标题与图表避免断页（该块刻意使用 `!important` 压过各布局的 `display` 规则）。
+- **中文长文**：Frontmatter 设 `pageClass: zh-prose` 后，`h2` / `h3` / `blockquote` 改为直立（CJK 无真斜体，避免浏览器伪斜体），`h2` / `h3` 字重 `600`；英文页面保持斜体层级。
+- **顶栏下拉组**（Interest Journey / Learning / Demo）：标签后带细 chevron 与直达链接区分，下拉卡片为不透明 `--site-surface`，不再透出正文。
+- **分区 Gallery**：悬停时仅标题变绯红并展开下划线、图框边缘微染绯红（不再整卡下划线）；卡片数为奇数时最后一张通栏展示（图左文右）。
+- **页脚与 404**：页脚为 `Written in Markdown. Set in Source Serif 4 and Source Sans 3.`；`NotFoundPage.vue` 通过 `#not-found` 插槽替换默认 404，给出首页 / CV / Learning / Demo 入口。
+
 ## 模块特色视觉
 
-- **首页 Hero / Sections / Timeline**：柔和彩虹素描（`rainbow.webp`，49 KB）+ 纯 CSS 锚定右侧数学水印（Hero 数独 → Biography 底线几何 → Timeline 莫比乌斯环）。
+- **首页 Hero / Sections / Timeline**：柔和彩虹素描（`rainbow.webp`，49 KB）+ 纯 CSS 锚定右侧数学水印（Hero 数独 → Biography 区右侧几何 → Timeline 莫比乌斯环，统一为石墨灰线稿）。`Publications & Events` 暂无条目，已在 `docs/index.md` 以注释保留、待有内容再启用；Biography 卡片预览约 3–4 行。
 - **Knowledge Planet**：全视口深空宇宙 + 顶栏深空磨砂一体化适配 + 零 `filter: blur` 高性能星云背景 + Three.js 球体与点击平滑轨道聚焦 + 可点击筛选的主题分布与 Top K 榜单。
 - **构建期学术流程图**：`mermaid` 代码块在构建期渲染为遵循 `--site-*` 配色的内联 SVG 纸面图框，零客户端脚本。

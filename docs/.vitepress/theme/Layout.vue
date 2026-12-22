@@ -10,6 +10,7 @@ import LearningModuleDocMeta from "./components/LearningModuleDocMeta.vue";
 import LearningModulePager from "./components/LearningModulePager.vue";
 import ModuleTopNav from "./components/ModuleTopNav.vue";
 import NavMissionVerse from "./components/NavMissionVerse.vue";
+import NotFoundPage from "./components/NotFoundPage.vue";
 
 const { Layout: DefaultLayout } = DefaultTheme;
 const { frontmatter } = useData();
@@ -92,6 +93,10 @@ function hideBroken(e: Event) {
 
     <template #doc-after>
       <LearningModulePager />
+    </template>
+
+    <template #not-found>
+      <NotFoundPage />
     </template>
   </DefaultLayout>
 </template>

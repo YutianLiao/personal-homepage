@@ -1,7 +1,10 @@
 ---
 title: Seq2Seq 与注意力机制入门教程
 description: Hello Agent · 第二部分：注意力机制
+pageClass: zh-prose
 ---
+
+# Seq2Seq 与注意力机制入门教程
 
 ## 本教程说明
 

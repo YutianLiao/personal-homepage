@@ -42,7 +42,7 @@ personal-homepage/
     │   ├── transformPageData.ts     # 阅读时间 / Gallery aside / OG & canonical meta
     │   └── theme/
     │       ├── index.ts             # vitepress/theme-without-fonts + 单层异步 Demo 注册
-    │       ├── Layout.vue           # 全站统一布局外壳（#nav-bar-title-after 等公开插槽）
+    │       ├── Layout.vue           # 全站统一布局外壳（#nav-bar-title-after / #not-found 等公开插槽；404 见 NotFoundPage.vue）
     │       ├── tokens.css / custom.css
     │       ├── styles/              # fonts / base / nav / doc-layout / gallery / home
     │       ├── components/          # 通用组件 + demos/ + knowledge-planet/

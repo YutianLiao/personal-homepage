@@ -399,6 +399,15 @@ body {
   vertical-align: middle;
 }
 
+/* Phones: keep diagram text legible at intrinsic size and let the figure scroll sideways. */
+@media (max-width: 639px) {
+  .vp-doc .mermaid-svg {
+    display: block;
+    max-width: none;
+    margin-inline: auto;
+  }
+}
+
 .mermaid-svg__sub-box {
   fill: color-mix(in srgb, var(--site-bg) 85%, transparent);
   stroke: var(--site-border-strong);
@@ -502,4 +511,83 @@ body {
 
 .VPFooter a {
   color: var(--site-accent);
+}
+
+/* ── Chinese long-form pages (`pageClass: zh-prose`): CJK has no true italic, so never synthesize one ── */
+.Layout.zh-prose .VPDoc .vp-doc :is(h2, h3),
+.Layout.zh-prose .VPDoc .vp-doc blockquote {
+  font-style: normal;
+}
+
+.Layout.zh-prose .VPDoc .vp-doc :is(h2, h3) {
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+/* ── Accent-colored focus ring, selection and scrollbar (Knowledge Planet keeps its own dark chrome) ── */
+.Layout:not(.knowledge-planet-page) :where(a, button, summary, input, select, textarea, [role="button"], [tabindex]):focus-visible {
+  outline: 2px solid var(--site-accent);
+  outline-offset: 3px;
+}
+
+.Layout:not(.knowledge-planet-page) ::selection {
+  background: rgba(159, 18, 57, 0.16);
+  color: inherit;
+}
+
+html:not(:has(.knowledge-planet-page)) {
+  scrollbar-width: thin;
+  scrollbar-color: var(--n-300) transparent;
+}
+
+/* ── Print: drop site chrome so CV and articles print as clean single-column documents ── */
+@media print {
+  /* !important is deliberate here: print must beat every layout-specific display rule. */
+  .VPNav,
+  .VPFooter,
+  .VPDocFooter,
+  .VPDoc .aside,
+  .module-top-nav,
+  .learning-module-pager,
+  .learning-module-reading-time,
+  .hero-math-decor,
+  .home-math-piece,
+  .header-anchor {
+    display: none !important;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+  }
+
+  .Layout .VPDoc,
+  .Layout .VPDoc > .container,
+  .Layout .VPDoc > .container > .content,
+  .Layout .VPDoc .content-container {
+    display: block !important;
+    padding: 0 !important;
+    max-width: none !important;
+    width: 100% !important;
+  }
+
+  .vp-doc a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 0.8em;
+    color: #57534e;
+    word-break: break-all;
+  }
+
+  .vp-doc h2,
+  .vp-doc h3 {
+    break-after: avoid;
+  }
+
+  .vp-doc figure,
+  .vp-doc table,
+  .vp-doc pre,
+  .vp-doc .mermaid-svg-figure,
+  .vp-doc .vp-math-block {
+    break-inside: avoid;
+  }
 }

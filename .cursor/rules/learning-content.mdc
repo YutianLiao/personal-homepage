@@ -9,4 +9,5 @@ globs:
 - Flat modules (`my-notes`, `flat: true`) place self-contained `NN-topic.md` directly in the module root and register links in `index.md`.
 - Write clean LaTeX (`$...$` / `$$...$$`, single backslashes like `\ldots`, `\prod`, `\hat{T}`) — compiled at build time via KaTeX.
 - Flowcharts in ` ```mermaid ` (`flowchart LR/TB`, `subgraph`, `-->`, `-.->`) compile at build time to themed SVG.
+- Chinese long-form pages (`learning/hello-agent/**`) must start with a `# Title` H1 right after the frontmatter and set `pageClass: zh-prose` (upright CJK headings, no synthetic italic).
 - Store article images as compressed `.webp` in the part's `assets/` folder.
