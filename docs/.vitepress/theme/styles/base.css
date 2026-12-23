@@ -491,6 +491,7 @@ body {
   background: var(--site-bg);
   border-top: none;
   padding-top: 0.35rem;
+  padding-bottom: 1.5rem;
 }
 
 .VPFooter::before {
@@ -502,10 +503,20 @@ body {
   background: linear-gradient(to right, transparent, var(--site-border-strong), transparent);
 }
 
-.VPFooter .message,
+.VPFooter .message {
+  margin-bottom: 0.15rem;
+  font-family: var(--site-serif);
+  font-size: var(--fs-sm);
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.55;
+  color: var(--site-text-secondary);
+}
+
 .VPFooter .copyright {
   font-family: var(--site-sans);
   font-size: var(--fs-xs);
+  line-height: 1.55;
   color: var(--site-text-muted);
 }
 

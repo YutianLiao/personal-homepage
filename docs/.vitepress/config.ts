@@ -105,7 +105,8 @@ export default defineConfig({
       provider: "local"
     },
     footer: {
-      copyright: "Copyright © 2026 Yutian Liao | All men are created equal."
+      message: "All men are created equal.",
+      copyright: "Copyright © 2026 Yutian Liao"
     }
   }
 });

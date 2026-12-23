@@ -67,7 +67,7 @@
 - **中文长文**：Frontmatter 设 `pageClass: zh-prose` 后，`h2` / `h3` / `blockquote` 改为直立（CJK 无真斜体，避免浏览器伪斜体），`h2` / `h3` 字重 `600`；英文页面保持斜体层级。
 - **顶栏下拉组**（Interest Journey / Learning / Demo）：标签后带细 chevron 与直达链接区分，下拉卡片为不透明 `--site-surface`，不再透出正文。
 - **分区 Gallery**：悬停时仅标题变绯红并展开下划线、图框边缘微染绯红（不再整卡下划线）；卡片数为奇数时最后一张通栏展示（图左文右）。
-- **页脚与 404**：页脚仅保留单行版权与格言 `Copyright © 2026 Yutian Liao | All men are created equal.`；`NotFoundPage.vue` 通过 `#not-found` 插槽替换默认 404，给出首页 / CV / Learning / Demo 入口。
+- **页脚与 404**：页脚采用上下两行排版（上行衬线斜体 `All men are created equal.`，下行无衬线 `Copyright © 2026 Yutian Liao`）；`NotFoundPage.vue` 通过 `#not-found` 插槽替换默认 404，给出首页 / CV / Learning / Demo 入口。
 
 ## 模块特色视觉
 
